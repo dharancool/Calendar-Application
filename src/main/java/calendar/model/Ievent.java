@@ -3,65 +3,99 @@ package calendar.model;
 import java.time.ZonedDateTime;
 
 /**
- * Represents a calendar event interface with subject, time, location, and other details.
+ * Interface representing a calendar event.
+ * An event has a subject, start date/time, and optionally an end date/time,
+ * description, location, and status.
  */
 public interface Ievent {
 
-
   /**
-   * Returns the subject of the event.
-   *
-   * @return returns the event name.
+   * Gets the subject of the event.
+   * @return the event subject
    */
   String getSubject();
 
   /**
-   * Returns the start time and start date of the event.
-   *
-   * @return returns the event start time.
+   * Sets the subject of the event.
+   * @param subject the new subject
    */
-  ZonedDateTime getStartTime();
+  void setSubject(String subject);
 
   /**
-   *To get the end date and end time of the event.
-   *
-   * @return returns the end date and time.
+   * Gets the start date and time of the event.
+   * @return the start date/time
    */
-  ZonedDateTime getEndTime();
+  ZonedDateTime getStartDateTime();
 
   /**
-   * Returns the description of the event, if any.
-   *
-   * @return string containing the event description, or empty string/null if none
+   * Sets the start date and time of the event.
+   * @param startDateTime the new start date/time
+   */
+  void setStartDateTime(ZonedDateTime startDateTime);
+
+  /**
+   * Gets the end date and time of the event.
+   * @return the end date/time, or null if not set
+   */
+  ZonedDateTime getEndDateTime();
+
+  /**
+   * Sets the end date and time of the event.
+   * @param endDateTime the new end date/time
+   */
+  void setEndDateTime(ZonedDateTime endDateTime);
+
+  /**
+   * Gets the description of the event.
+   * @return the description, or null if not set
    */
   String getDescription();
 
   /**
-   * Returns if the status of the event is online or physical.
-   *
-   * @return string representing the event location, or null if not set
+   * Sets the description of the event.
+   * @param description the new description
+   */
+  void setDescription(String description);
+
+  /**
+   * Gets the location of the event.
+   * @return the location, or null if not set
    */
   String getLocation();
 
   /**
-   * Returns the visibility status of the event.
-   *
-   * @return the event's status, either PUBLIC or PRIVATE
+   * Sets the location of the event.
+   * @param location the new location
+   */
+  void setLocation(String location);
+
+  /**
+   * Gets the status of the event.
+   * @return the event status
    */
   EventStatus getStatus();
 
   /**
-   * Returns the ID of the recurring series this event belongs to.
-   *
-   * @return the series ID as a string, or null if the event is not part of a series
+   * Sets the status of the event.
+   * @param status the new status
+   */
+  void setStatus(EventStatus status);
+
+  /**
+   * Checks if this is an all-day event (8am to 5pm).
+   * @return true if all-day event, false otherwise
+   */
+  boolean isAllDayEvent();
+
+  /**
+   * Gets the series ID if this event is part of a series.
+   * @return the series ID, or null if not part of a series
    */
   String getSeriesId();
 
   /**
-   *Checks if two events overlaps with each other.
-   *
-   * @param other other  event to compare with
-   * @return true if the two events have overlapping times, false otherwise
+   * Sets the series ID for this event.
+   * @param seriesId the series ID
    */
-  boolean overlapsWith(Ievent other);
+  void setSeriesId(String seriesId);
 }

@@ -1,10 +1,9 @@
 package calendar.model;
 
-
 /**
- *Represents the  status visibility of an event.
+ * Represents the status of an event (public or private).
  */
 public enum EventStatus {
   PUBLIC,
-  PRIVATE,
+  PRIVATE
 }
