@@ -40,13 +40,10 @@ public class Calendar implements Icalendar {
     if (event == null) {
       throw new IllegalArgumentException("Event cannot be null");
     }
-
-    // Check for conflicts
     if (hasConflict(event)) {
       throw new IllegalArgumentException(
           "Event conflicts with existing event: same subject, start, and end time");
     }
-
     events.add(event);
     sortEvents();
   }
@@ -56,15 +53,12 @@ public class Calendar implements Icalendar {
     if (eventsToAdd == null) {
       throw new IllegalArgumentException("Events list cannot be null");
     }
-
-    // Check all events for conflicts before adding any
     for (Ievent event : eventsToAdd) {
       if (hasConflict(event)) {
         throw new IllegalArgumentException(
             "Event conflicts with existing event: " + event.getSubject());
       }
     }
-
     events.addAll(eventsToAdd);
     sortEvents();
   }
@@ -120,9 +114,7 @@ public class Calendar implements Icalendar {
         .filter(e -> {
           ZonedDateTime eventStart = e.getStartDateTime();
           ZonedDateTime eventEnd = e.getEndDateTime() != null
-              ? e.getEndDateTime() : eventStart.plusHours(9); // All-day default
-
-          // Events overlap if they start before range ends and end after range starts
+              ? e.getEndDateTime() : eventStart.plusHours(9);
           return eventStart.isBefore(end) && eventEnd.isAfter(start);
         })
         .collect(Collectors.toList());
@@ -175,36 +167,19 @@ public class Calendar implements Icalendar {
    */
   private String formatEventAsCsv(Ievent event) {
     StringBuilder sb = new StringBuilder();
-
-    // Subject
     sb.append(escapeCsv(event.getSubject())).append(",");
-
-    // Start Date
     sb.append(event.getStartDateTime().format(CSV_DATE_FORMAT)).append(",");
-
-    // Start Time
     sb.append(event.getStartDateTime().format(CSV_TIME_FORMAT)).append(",");
-
-    // End Date
     if (event.getEndDateTime() != null) {
       sb.append(event.getEndDateTime().format(CSV_DATE_FORMAT)).append(",");
       sb.append(event.getEndDateTime().format(CSV_TIME_FORMAT)).append(",");
     } else {
       sb.append(",,");
     }
-
-    // All Day Event
     sb.append(event.isAllDayEvent() ? "True" : "False").append(",");
-
-    // Description
     sb.append(escapeCsv(event.getDescription())).append(",");
-
-    // Location
     sb.append(escapeCsv(event.getLocation())).append(",");
-
-    // Private
     sb.append(event.getStatus() == EventStatus.PRIVATE ? "True" : "False");
-
     return sb.toString();
   }
 

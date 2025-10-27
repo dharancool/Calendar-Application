@@ -26,7 +26,6 @@ public class HeadlessView implements IcalendarView {
     Path path = Paths.get(filePath);
     this.commands = new ArrayList<>();
     this.currentIndex = 0;
-
     try (BufferedReader reader = Files.newBufferedReader(path)) {
       String line;
       while ((line = reader.readLine()) != null) {
@@ -35,8 +34,6 @@ public class HeadlessView implements IcalendarView {
         }
       }
     }
-
-    // Verify last command is exit
     if (commands.isEmpty() || !commands.get(commands.size() - 1).equalsIgnoreCase("exit")) {
       throw new IllegalArgumentException(
           "Command file must end with 'exit' command");

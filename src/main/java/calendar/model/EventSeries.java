@@ -23,6 +23,8 @@ public class EventSeries {
   private final Set<DayOfWeek> repeatDays;
   private final List<Ievent> events;
 
+  private static final ZoneId TIMEZONE = ZoneId.of("America/New_York");
+
   /**
    * Creates a new event series.
    *
@@ -51,10 +53,8 @@ public class EventSeries {
     events.clear();
     LocalTime startTime = startDateTime.toLocalTime();
     LocalTime endTime = endDateTime != null ? endDateTime.toLocalTime() : null;
-
     LocalDate currentDate = startDateTime.toLocalDate();
     int count = 0;
-
     while (true) {
       if (repeatDays.contains(currentDate.getDayOfWeek())) {
         if (occurrences > 0 && count >= occurrences) {
@@ -63,13 +63,10 @@ public class EventSeries {
         if (endDate != null && currentDate.isAfter(endDate)) {
           break;
         }
-
-        ZonedDateTime eventStart = ZonedDateTime.of(currentDate, startTime, ZoneId.systemDefault());
-
+        ZonedDateTime eventStart = ZonedDateTime.of(currentDate, startTime, TIMEZONE);
         ZonedDateTime eventEnd = endTime != null
-            ? ZonedDateTime.of(currentDate, endTime, ZoneId.systemDefault())
+            ? ZonedDateTime.of(currentDate, endTime, TIMEZONE)
             : null;
-
         Event event = new Event(subject, eventStart);
         event.setEndDateTime(eventEnd);
         event.setSeriesId(seriesId);
@@ -77,13 +74,10 @@ public class EventSeries {
         count++;
       }
       currentDate = currentDate.plusDays(1);
-
-      // Safety check to prevent infinite loops
       if (count > 1000) {
         break;
       }
     }
-
     return new ArrayList<>(events);
   }
 
