@@ -1,0 +1,7 @@
+create event "Wrong Event" 2025-05-05T10:00 to 2025-05-05T11:00
+
+create event "Study Session" from 2025-05-06T07:00 to 2025-05-06T08:00 repeats M X for 3 times
+
+edit event title "Team Meeting" from 2025-05-05T10:00 to "Updated Title"
+
+print events on 2025-05-05

@@ -155,6 +155,7 @@ public class Event implements Ievent {
     if (!(o instanceof Event)) {
       return false;
     }
+
     Event event = (Event) o;
     return Objects.equals(subject, event.subject)
         && Objects.equals(startDateTime, event.startDateTime)
