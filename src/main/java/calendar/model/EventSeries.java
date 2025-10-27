@@ -2,10 +2,13 @@ package calendar.model;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.LocalTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Represents a series of recurring events.
@@ -22,7 +25,8 @@ public class EventSeries {
 
   /**
    * Creates a new event series.
-   * @param seriesId unique identifier for this series
+   *
+   * @param seriesId   unique identifier for this series
    * @param repeatDays the days of the week on which events repeat
    */
   public EventSeries(String seriesId, Set<DayOfWeek> repeatDays) {
@@ -33,11 +37,12 @@ public class EventSeries {
 
   /**
    * Generates events for this series.
-   * @param subject the event subject
+   *
+   * @param subject       the event subject
    * @param startDateTime the start date/time of the first event
-   * @param endDateTime the end date/time of the first event (can be null for all-day)
-   * @param occurrences number of occurrences (use -1 for date-based end)
-   * @param endDate the end date for the series (can be null if using occurrences)
+   * @param endDateTime   the end date/time of the first event (can be null for all-day)
+   * @param occurrences   number of occurrences (use -1 for date-based end)
+   * @param endDate       the end date for the series (can be null if using occurrences)
    * @return list of generated events
    */
   public List<Ievent> generateEvents(String subject, ZonedDateTime startDateTime,

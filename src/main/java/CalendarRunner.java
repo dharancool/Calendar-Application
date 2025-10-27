@@ -1,7 +1,7 @@
 import calendar.controller.CalendarController;
 import calendar.controller.IcalendarController;
-/*import calendar.model.Calendar;
-import calendar.model.Icalendar;*/
+import calendar.model.Calendar;
+import calendar.model.Icalendar;
 import calendar.view.HeadlessView;
 import calendar.view.IcalendarView;
 import calendar.view.InteractiveView;
@@ -12,6 +12,11 @@ import calendar.view.InteractiveView;
  */
 public class CalendarRunner {
 
+  /**
+   * Main method.
+   *
+   * @param args arguments
+   */
   public static void main(String[] args) {
     if (args.length < 2) {
       System.err.println("Usage: java -jar calendar.jar --mode <interactive|headless> [file]");

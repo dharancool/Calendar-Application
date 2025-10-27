@@ -8,7 +8,10 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -72,9 +75,9 @@ public class Calendar implements Icalendar {
    */
   private boolean hasConflict(Ievent newEvent) {
     for (Ievent existing : events) {
-      if (existing.getSubject().equals(newEvent.getSubject()) &&
-          existing.getStartDateTime().equals(newEvent.getStartDateTime()) &&
-          Objects.equals(existing.getEndDateTime(), newEvent.getEndDateTime())) {
+      if (existing.getSubject().equals(newEvent.getSubject())
+          && existing.getStartDateTime().equals(newEvent.getStartDateTime())
+          && Objects.equals(existing.getEndDateTime(), newEvent.getEndDateTime())) {
         return true;
       }
     }
@@ -94,8 +97,8 @@ public class Calendar implements Icalendar {
     return events.stream()
         .filter(e -> subject == null || e.getSubject().equals(subject))
         .filter(e -> startDateTime == null || e.getStartDateTime().equals(startDateTime))
-        .filter(e -> endDateTime == null ||
-            Objects.equals(e.getEndDateTime(), endDateTime))
+        .filter(e -> endDateTime == null
+            || Objects.equals(e.getEndDateTime(), endDateTime))
         .collect(Collectors.toList());
   }
 
@@ -104,8 +107,8 @@ public class Calendar implements Icalendar {
     return events.stream()
         .filter(e -> {
           LocalDate eventStart = e.getStartDateTime().toLocalDate();
-          LocalDate eventEnd = e.getEndDateTime() != null ?
-              e.getEndDateTime().toLocalDate() : eventStart;
+          LocalDate eventEnd = e.getEndDateTime() != null
+              ? e.getEndDateTime().toLocalDate() : eventStart;
           return !date.isBefore(eventStart) && !date.isAfter(eventEnd);
         })
         .collect(Collectors.toList());
@@ -116,8 +119,8 @@ public class Calendar implements Icalendar {
     return events.stream()
         .filter(e -> {
           ZonedDateTime eventStart = e.getStartDateTime();
-          ZonedDateTime eventEnd = e.getEndDateTime() != null ?
-              e.getEndDateTime() : eventStart.plusHours(9); // All-day default
+          ZonedDateTime eventEnd = e.getEndDateTime() != null
+              ? e.getEndDateTime() : eventStart.plusHours(9); // All-day default
 
           // Events overlap if they start before range ends and end after range starts
           return eventStart.isBefore(end) && eventEnd.isAfter(start);
@@ -130,8 +133,8 @@ public class Calendar implements Icalendar {
     return events.stream()
         .anyMatch(e -> {
           ZonedDateTime eventStart = e.getStartDateTime();
-          ZonedDateTime eventEnd = e.getEndDateTime() != null ?
-              e.getEndDateTime() : eventStart.plusHours(9);
+          ZonedDateTime eventEnd = e.getEndDateTime() != null
+              ? e.getEndDateTime() : eventStart.plusHours(9);
           return !dateTime.isBefore(eventStart) && dateTime.isBefore(eventEnd);
         });
   }
@@ -152,34 +155,29 @@ public class Calendar implements Icalendar {
   }
 
   @Override
-  public String exportToCSV(String filePath) throws Exception {
+  public String exportToCsv(String filePath) throws Exception {
     Path path = Paths.get(filePath);
-
     try (BufferedWriter writer = Files.newBufferedWriter(path)) {
-      // Write CSV header
-      writer.write("Subject,Start Date,Start Time,End Date,End Time,All Day Event," +
-          "Description,Location,Private\n");
-
-      // Write each event
+      writer.write("Subject,Start Date,Start Time,End Date,End Time,All Day Event,"
+          + "Description,Location,Private\n");
       for (Ievent event : events) {
-        writer.write(formatEventAsCSV(event));
+        writer.write(formatEventAsCsv(event));
         writer.newLine();
       }
     } catch (IOException e) {
       throw new Exception("Failed to export calendar: " + e.getMessage(), e);
     }
-
     return path.toAbsolutePath().toString();
   }
 
   /**
    * Formats an event as a CSV row compatible with Google Calendar.
    */
-  private String formatEventAsCSV(Ievent event) {
+  private String formatEventAsCsv(Ievent event) {
     StringBuilder sb = new StringBuilder();
 
     // Subject
-    sb.append(escapeCSV(event.getSubject())).append(",");
+    sb.append(escapeCsv(event.getSubject())).append(",");
 
     // Start Date
     sb.append(event.getStartDateTime().format(CSV_DATE_FORMAT)).append(",");
@@ -199,10 +197,10 @@ public class Calendar implements Icalendar {
     sb.append(event.isAllDayEvent() ? "True" : "False").append(",");
 
     // Description
-    sb.append(escapeCSV(event.getDescription())).append(",");
+    sb.append(escapeCsv(event.getDescription())).append(",");
 
     // Location
-    sb.append(escapeCSV(event.getLocation())).append(",");
+    sb.append(escapeCsv(event.getLocation())).append(",");
 
     // Private
     sb.append(event.getStatus() == EventStatus.PRIVATE ? "True" : "False");
@@ -213,7 +211,7 @@ public class Calendar implements Icalendar {
   /**
    * Escapes a string for CSV format.
    */
-  private String escapeCSV(String value) {
+  private String escapeCsv(String value) {
     if (value == null) {
       return "";
     }

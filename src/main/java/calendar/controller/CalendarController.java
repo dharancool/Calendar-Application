@@ -1,14 +1,23 @@
 package calendar.controller;
 
-import calendar.model.*;
+import calendar.model.Event;
+import calendar.model.EventProperty;
+import calendar.model.EventSeries;
+import calendar.model.EventStatus;
+import calendar.model.Icalendar;
+import calendar.model.Ievent;
 import calendar.view.IcalendarView;
-
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,6 +36,12 @@ public class CalendarController implements IcalendarController {
   private static final DateTimeFormatter DATETIME_FORMAT =
       DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
+  /**
+   * Constructor for calendarController.
+   *
+   * @param model model as input
+   * @param view  as input
+   */
   public CalendarController(Icalendar model, IcalendarView view) {
     this.model = model;
     this.view = view;
@@ -101,7 +116,8 @@ public class CalendarController implements IcalendarController {
   private void handleCreateSingleEvent(String command) {
     // Pattern: create event <subject> from <datetime> to <datetime>
     Pattern pattern = Pattern.compile(
-        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
+        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to "
+            + "(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
     Matcher matcher = pattern.matcher(command);
 
     if (!matcher.matches()) {
@@ -137,7 +153,7 @@ public class CalendarController implements IcalendarController {
     String subject = matcher.group(1).replace("\"", "").trim();
     LocalDate date = LocalDate.parse(matcher.group(2), DATE_FORMAT);
 
-    Event event = Event.createAllDayEvent(subject, date.atStartOfDay());
+    Event event = Event.createAllDayEvent(subject, ZonedDateTime.from(date.atStartOfDay()));
     model.addEvent(event);
 
     view.displayMessage("All-day event created: " + subject);
@@ -148,9 +164,11 @@ public class CalendarController implements IcalendarController {
     // or: create event <subject> from <datetime> to <datetime> repeats <days> until <date>
 
     Pattern forPattern = Pattern.compile(
-        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) repeats ([MTWRFSU]+) for (\\d+) times");
+        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to "
+            + "(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) repeats ([MTWRFSU]+) for (\\d+) times");
     Pattern untilPattern = Pattern.compile(
-        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) repeats ([MTWRFSU]+) until (\\d{4}-\\d{2}-\\d{2})");
+        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (\\d{4}-\\d{2}-\\d{2}"
+            + "T\\d{2}:\\d{2}) repeats ([MTWRFSU]+) until (\\d{4}-\\d{2}-\\d{2})");
 
     Matcher forMatcher = forPattern.matcher(command);
     Matcher untilMatcher = untilPattern.matcher(command);
@@ -183,7 +201,8 @@ public class CalendarController implements IcalendarController {
     Pattern forPattern = Pattern.compile(
         "create event (.+?) on (\\d{4}-\\d{2}-\\d{2}) repeats ([MTWRFSU]+) for (\\d+) times");
     Pattern untilPattern = Pattern.compile(
-        "create event (.+?) on (\\d{4}-\\d{2}-\\d{2}) repeats ([MTWRFSU]+) until (\\d{4}-\\d{2}-\\d{2})");
+        "create event (.+?) on (\\d{4}-\\d{2}-\\d{2}) repeats "
+            + "([MTWRFSU]+) until (\\d{4}-\\d{2}-\\d{2})");
 
     Matcher forMatcher = forPattern.matcher(command);
     Matcher untilMatcher = untilPattern.matcher(command);
@@ -194,8 +213,8 @@ public class CalendarController implements IcalendarController {
       String daysStr = forMatcher.group(3);
       int occurrences = Integer.parseInt(forMatcher.group(4));
 
-      ZonedDateTime start = date.atTime(8, 0);
-      ZonedDateTime end = date.atTime(17, 0);
+      ZonedDateTime start = ZonedDateTime.from(date.atTime(8, 0));
+      ZonedDateTime end = ZonedDateTime.from(date.atTime(17, 0));
       createEventSeries(subject, start, end, daysStr, occurrences, null);
     } else if (untilMatcher.matches()) {
       String subject = untilMatcher.group(1).replace("\"", "").trim();
@@ -203,8 +222,8 @@ public class CalendarController implements IcalendarController {
       String daysStr = untilMatcher.group(3);
       LocalDate endDate = LocalDate.parse(untilMatcher.group(4), DATE_FORMAT);
 
-      ZonedDateTime start = date.atTime(8, 0);
-      ZonedDateTime end = date.atTime(17, 0);
+      ZonedDateTime start = ZonedDateTime.from(date.atTime(8, 0));
+      ZonedDateTime end = ZonedDateTime.from(date.atTime(17, 0));
       createEventSeries(subject, start, end, daysStr, -1, endDate);
     } else {
       throw new IllegalArgumentException("Invalid create all-day event series syntax");
@@ -260,7 +279,8 @@ public class CalendarController implements IcalendarController {
   private void handleEditSingleEvent(String command) {
     // Pattern: edit event <property> <subject> from <datetime> to <datetime> with <value>
     Pattern pattern = Pattern.compile(
-        "edit event (\\w+) (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})(?: to (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}))? with (.+)");
+        "edit event (\\w+) (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})(?: "
+            + "to (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}))? with (.+)");
     Matcher matcher = pattern.matcher(command);
 
     if (!matcher.matches()) {
@@ -329,8 +349,8 @@ public class CalendarController implements IcalendarController {
     List<Ievent> toEdit = new ArrayList<>();
 
     for (Ievent event : allEvents) {
-      if (seriesId.equals(event.getSeriesId()) &&
-          !event.getStartDateTime().isBefore(start)) {
+      if (seriesId.equals(event.getSeriesId())
+          && !event.getStartDateTime().isBefore(start)) {
         toEdit.add(event);
       }
     }
@@ -434,10 +454,12 @@ public class CalendarController implements IcalendarController {
           event.setLocation(newValue);
           break;
         case STATUS:
-          EventStatus status = newValue.equalsIgnoreCase("private") ?
-              EventStatus.PRIVATE : EventStatus.PUBLIC;
+          EventStatus status = newValue.equalsIgnoreCase("private")
+              ? EventStatus.PRIVATE : EventStatus.PUBLIC;
           event.setStatus(status);
           break;
+        default:
+          throw new IllegalArgumentException("Invalid property " + propertyStr);
       }
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Invalid property: " + propertyStr);
@@ -466,17 +488,18 @@ public class CalendarController implements IcalendarController {
     view.displayMessage("Events on " + date + ":");
     for (Ievent event : events) {
       String location = event.getLocation() != null ? " at " + event.getLocation() : "";
-      view.displayMessage("  • " + event.getSubject() + " from " +
-          event.getStartDateTime().toLocalTime() + " to " +
-          (event.getEndDateTime() != null ? event.getEndDateTime().toLocalTime() : "N/A") +
-          location);
+      view.displayMessage("  • " + event.getSubject() + " from "
+          + event.getStartDateTime().toLocalTime() + " to "
+          + (event.getEndDateTime() != null ? event.getEndDateTime().toLocalTime() : "N/A")
+          + location);
     }
   }
 
   private void handlePrintEventsInRange(String command) {
     // Pattern: print events from <datetime> to <datetime>
     Pattern pattern = Pattern.compile(
-        "print events from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
+        "print events from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to "
+            + "(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
     Matcher matcher = pattern.matcher(command);
 
     if (!matcher.matches()) {
@@ -495,14 +518,14 @@ public class CalendarController implements IcalendarController {
     view.displayMessage("Events from " + start + " to " + end + ":");
     for (Ievent event : events) {
       String location = event.getLocation() != null ? " at " + event.getLocation() : "";
-      view.displayMessage("  • " + event.getSubject() +
-          " starting on " + event.getStartDateTime().toLocalDate() +
-          " at " + event.getStartDateTime().toLocalTime() +
-          ", ending on " + (event.getEndDateTime() != null ?
-          event.getEndDateTime().toLocalDate() : "N/A") +
-          " at " + (event.getEndDateTime() != null ?
-          event.getEndDateTime().toLocalTime() : "N/A") +
-          location);
+      view.displayMessage("  • " + event.getSubject()
+          + " starting on " + event.getStartDateTime().toLocalDate()
+          + " at " + event.getStartDateTime().toLocalTime()
+          + ", ending on " + (event.getEndDateTime() != null
+          ? event.getEndDateTime().toLocalDate() : "N/A")
+          + " at " + (event.getEndDateTime() != null
+          ? event.getEndDateTime().toLocalTime() : "N/A")
+          + location);
     }
   }
 
@@ -518,7 +541,7 @@ public class CalendarController implements IcalendarController {
     String filename = matcher.group(1).trim();
 
     try {
-      String absolutePath = model.exportToCSV(filename);
+      String absolutePath = model.exportToCsv(filename);
       view.displayMessage("Calendar exported to: " + absolutePath);
     } catch (Exception e) {
       view.displayError("Failed to export calendar: " + e.getMessage());

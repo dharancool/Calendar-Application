@@ -8,6 +8,9 @@ import java.util.Scanner;
 public class InteractiveView implements IcalendarView {
   private final Scanner scanner;
 
+  /**
+   * constructor to start the scanner.
+   */
   public InteractiveView() {
     this.scanner = new Scanner(System.in);
   }

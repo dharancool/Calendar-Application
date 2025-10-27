@@ -22,7 +22,8 @@ public class Event implements Ievent {
 
   /**
    * Creates a new event with required fields.
-   * @param subject the event subject (cannot be null or empty)
+   *
+   * @param subject       the event subject (cannot be null or empty)
    * @param startDateTime the start date/time (cannot be null)
    * @throws IllegalArgumentException if subject is null/empty or startDateTime is null
    */
@@ -41,8 +42,9 @@ public class Event implements Ievent {
 
   /**
    * Creates a new all-day event.
+   *
    * @param subject the event subject
-   * @param date the date of the event
+   * @param date    the date of the event
    * @return a new all-day event (8am to 5pm)
    */
   public static Event createAllDayEvent(String subject, ZonedDateTime date) {
@@ -130,9 +132,9 @@ public class Event implements Ievent {
     if (endDateTime == null) {
       return false;
     }
-    return startDateTime.getHour() == 8 && startDateTime.getMinute() == 0 &&
-        endDateTime.getHour() == 17 && endDateTime.getMinute() == 0 &&
-        startDateTime.toLocalDate().equals(endDateTime.toLocalDate());
+    return startDateTime.getHour() == 8 && startDateTime.getMinute() == 0
+        && endDateTime.getHour() == 17 && endDateTime.getMinute() == 0
+        && startDateTime.toLocalDate().equals(endDateTime.toLocalDate());
   }
 
   @Override
@@ -147,12 +149,16 @@ public class Event implements Ievent {
 
   @Override
   public boolean equals(Object o) {
-    if (this == o) return true;
-    if (!(o instanceof Event)) return false;
+    if (this == o) {
+      return true;
+    }
+    if (!(o instanceof Event)) {
+      return false;
+    }
     Event event = (Event) o;
-    return Objects.equals(subject, event.subject) &&
-        Objects.equals(startDateTime, event.startDateTime) &&
-        Objects.equals(endDateTime, event.endDateTime);
+    return Objects.equals(subject, event.subject)
+        && Objects.equals(startDateTime, event.startDateTime)
+        && Objects.equals(endDateTime, event.endDateTime);
   }
 
   @Override

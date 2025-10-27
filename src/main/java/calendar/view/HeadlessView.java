@@ -16,6 +16,12 @@ public class HeadlessView implements IcalendarView {
   private final List<String> commands;
   private int currentIndex;
 
+  /**
+   * Constructor to generate the headless view.
+   *
+   * @param filePath filePath
+   * @throws IOException IOException
+   */
   public HeadlessView(String filePath) throws IOException {
     Path path = Paths.get(filePath);
     this.commands = new ArrayList<>();
