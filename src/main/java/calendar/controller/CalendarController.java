@@ -74,7 +74,6 @@ public class CalendarController implements IcalendarController {
   public void processCommand(String command) {
     try {
       String trimmed = command.trim();
-
       if (trimmed.startsWith("create event")) {
         handleCreateEvent(trimmed);
       } else if (trimmed.startsWith("edit event ")) {
@@ -92,7 +91,6 @@ public class CalendarController implements IcalendarController {
       } else if (trimmed.startsWith("show status on ")) {
         handleShowStatus(trimmed);
       } else if (trimmed.equalsIgnoreCase("exit")) {
-        // Already handled in start()
       } else {
         view.displayError("Invalid command: " + command);
       }
@@ -103,10 +101,10 @@ public class CalendarController implements IcalendarController {
 
   private void handleCreateEvent(String command) {
     try {
-      if (command.contains(" repeats ")) {
-        handleCreateEventSeries(command);
-      } else if (command.contains(" on ")) {
+      if (command.contains(" on ")) {
         handleCreateAllDayEvent(command);
+      } else if (command.contains(" repeats ")) {
+        handleCreateEventSeries(command);
       } else {
         handleCreateSingleEvent(command);
       }
@@ -192,16 +190,16 @@ public class CalendarController implements IcalendarController {
       LocalDate date = LocalDate.parse(forMatcher.group(2), DATE_FORMAT);
       String daysStr = forMatcher.group(3);
       int occurrences = Integer.parseInt(forMatcher.group(4));
-      ZonedDateTime start = ZonedDateTime.from(date.atTime(8, 0));
-      ZonedDateTime end = ZonedDateTime.from(date.atTime(17, 0));
+      ZonedDateTime start = date.atStartOfDay(TIMEZONE).withHour(8);
+      ZonedDateTime end = date.atStartOfDay(TIMEZONE).withHour(17);
       createEventSeries(subject, start, end, daysStr, occurrences, null);
     } else if (untilMatcher.matches()) {
       String subject = untilMatcher.group(1).replace("\"", "").trim();
       LocalDate date = LocalDate.parse(untilMatcher.group(2), DATE_FORMAT);
       String daysStr = untilMatcher.group(3);
       LocalDate endDate = LocalDate.parse(untilMatcher.group(4), DATE_FORMAT);
-      ZonedDateTime start = ZonedDateTime.from(date.atTime(8, 0));
-      ZonedDateTime end = ZonedDateTime.from(date.atTime(17, 0));
+      ZonedDateTime start = date.atStartOfDay(TIMEZONE).withHour(8);
+      ZonedDateTime end = date.atStartOfDay(TIMEZONE).withHour(17);
       createEventSeries(subject, start, end, daysStr, -1, endDate);
     } else {
       throw new IllegalArgumentException("Invalid create all-day event series syntax");
