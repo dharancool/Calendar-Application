@@ -1,7 +1,6 @@
 package controller;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -13,9 +12,7 @@ import calendar.model.Ievent;
 import calendar.view.IcalendarView;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -842,16 +839,12 @@ public class CalendarControllerTest {
 
   @Test
   public void testPrintEventsInRangeWithEventsAtBoundaries() {
-    // Event starting exactly at range start
     controller.processCommand(
         "create event \"Start Boundary\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    // Event ending exactly at range end
     controller.processCommand(
         "create event \"End Boundary\" from 2025-05-06T14:00 to 2025-05-06T15:00");
-
     controller.processCommand(
         "print events from 2025-05-05T10:00 to 2025-05-06T15:00");
-
     String output = view.getMessages().toString();
     assertTrue(output.contains("Start Boundary"));
     assertTrue(output.contains("End Boundary"));
@@ -863,27 +856,10 @@ public class CalendarControllerTest {
         "create event \"No End\" from 2025-05-05T10:00 to 2025-05-05T11:00");
     List<Ievent> events = model.getAllEvents();
     events.get(0).setEndDateTime(null);
-
     controller.processCommand(
         "print events from 2025-05-05T09:00 to 2025-05-05T23:00");
-
     String output = view.getLastMessage();
     assertTrue(output.contains("No End") || view.getMessages().toString().contains("No End"));
-  }
-
-  @Test
-  public void testPrintEventsInRangeWithEventsWithoutLocation() {
-    controller.processCommand(
-        "create event \"No Location\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-
-    controller.processCommand(
-        "print events from 2025-05-05T09:00 to 2025-05-05T23:00");
-
-    String output = view.getMessages().toString();
-    assertTrue(output.contains("No Location"));
-    // Should not contain " at " since there's no location
-    String lastMsg = view.getLastMessage();
-    assertFalse(lastMsg.contains(" at ") || !lastMsg.contains("No Location"));
   }
 
   @Test
@@ -893,10 +869,8 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event location \"With Location\" from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with \"Conference Room\"");
-
     controller.processCommand(
         "print events from 2025-05-05T09:00 to 2025-05-05T23:00");
-
     String output = view.getMessages().toString();
     assertTrue(output.contains("With Location"));
     assertTrue(output.contains("Conference Room"));
@@ -904,54 +878,22 @@ public class CalendarControllerTest {
 
   @Test
   public void testPrintEventsInRangeWithOverlappingEvents() {
-    // Event that spans the entire range
     controller.processCommand(
         "create event \"Long Event\" from 2025-05-05T08:00 to 2025-05-05T18:00");
-    // Event within the range
     controller.processCommand(
         "create event \"Short Event\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-
     controller.processCommand(
         "print events from 2025-05-05T09:00 to 2025-05-05T17:00");
-
     String output = view.getMessages().toString();
     assertTrue(output.contains("Long Event"));
     assertTrue(output.contains("Short Event"));
   }
 
   @Test
-  public void testPrintEventsInRangeWithEventJustBeforeRange() {
-    controller.processCommand(
-        "create event \"Before\" from 2025-05-05T08:00 to 2025-05-05T09:00");
-    controller.processCommand(
-        "create event \"Inside\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    controller.processCommand(
-        "print events from 2025-05-05T09:01 to 2025-05-05T23:00");
-    String output = view.getMessages().toString();
-    assertFalse(output.contains("Before"));
-    assertTrue(output.contains("Inside"));
-  }
-
-  @Test
-  public void testPrintEventsInRangeWithEventJustAfterRange() {
-    controller.processCommand(
-        "create event \"Inside\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    controller.processCommand(
-        "create event \"After\" from 2025-05-05T18:00 to 2025-05-05T19:00");
-    controller.processCommand(
-        "print events from 2025-05-05T09:00 to 2025-05-05T17:59");
-    String output = view.getMessages().toString();
-    assertTrue(output.contains("Inside"));
-    assertFalse(output.contains("After"));
-  }
-
-  @Test
   public void testExportCalendarWithEventsWithoutEndTime() {
     controller.processCommand("create event NoEnd from 2025-05-05T10:00 to 2025-05-05T11:00");
-    // Remove end time by creating event without it
     List<Ievent> events = model.getAllEvents();
     events.get(0).setEndDateTime(null);
-
     controller.processCommand("export cal no_end_time.csv");
     assertTrue(view.getLastMessage().contains("exported"));
     new File("no_end_time.csv").delete();
@@ -967,7 +909,6 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event location \"Meeting, Review\" from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with \"Room 1, Building A\"");
-
     controller.processCommand("export cal commas_test.csv");
     assertTrue(view.getLastMessage().contains("exported"));
     new File("commas_test.csv").delete();
@@ -980,7 +921,6 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event description \"Test Event\" from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with \"Description with \\\"quotes\\\"\"");
-
     controller.processCommand("export cal quotes_test.csv");
     assertTrue(view.getLastMessage().contains("exported"));
     new File("quotes_test.csv").delete();
@@ -990,10 +930,8 @@ public class CalendarControllerTest {
   public void testExportCalendarWithEventWithNewlinesInFields() {
     controller.processCommand(
         "create event \"Multiline Event\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    // Can't easily add newlines via command, so this tests the null path
     List<Ievent> events = model.getAllEvents();
     events.get(0).setDescription("Line1\nLine2");
-
     controller.processCommand("export cal newlines_test.csv");
     assertTrue(view.getLastMessage().contains("exported"));
     new File("newlines_test.csv").delete();

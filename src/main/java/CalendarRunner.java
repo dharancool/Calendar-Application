@@ -35,24 +35,19 @@ public class CalendarRunner {
       printUsage();
       return 1;
     }
-
     String modeFlag = args[0];
     String mode = args[1];
-
     if (!modeFlag.equalsIgnoreCase("--mode")) {
       System.err.println("First argument must be '--mode'");
       return 1;
     }
-
     try {
       Icalendar model = new Calendar();
       IcalendarView view;
-
       switch (mode.toLowerCase()) {
         case "interactive":
           view = new InteractiveView();
           break;
-
         case "headless":
           if (args.length < 3) {
             System.err.println("Headless mode requires a command file");
@@ -61,22 +56,18 @@ public class CalendarRunner {
           String commandFile = args[2];
           File file = new File(commandFile);
           if (!file.exists() || !file.isFile()) {
-            System.err.println("Command file does not exist: " + commandFile);
-            return 1;
+            throw new RuntimeException("Command file does not exist: " + commandFile);
           }
           view = new HeadlessView(commandFile);
           break;
-
         default:
           System.err.println("Invalid mode: " + mode);
           System.err.println("Mode must be 'interactive' or 'headless'");
           return 1;
       }
-
       IcalendarController controller = new CalendarController(model, view);
       controller.start();
       return 0;
-
     } catch (Exception e) {
       System.err.println("Error starting application: " + e.getMessage());
       e.printStackTrace();
