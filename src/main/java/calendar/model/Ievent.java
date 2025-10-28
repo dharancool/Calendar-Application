@@ -113,4 +113,5 @@ public interface Ievent {
    * @param seriesId the series ID
    */
   void setSeriesId(String seriesId);
+
 }
