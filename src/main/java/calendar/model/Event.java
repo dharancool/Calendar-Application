@@ -172,4 +172,7 @@ public class Event implements Ievent {
     return String.format("Event{subject='%s', start=%s, end=%s, location='%s'}",
         subject, startDateTime, endDateTime, location);
   }
+
+
+
 }

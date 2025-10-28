@@ -54,6 +54,15 @@ application {
     mainClass = 'CalendarRunner'
 }
 
+jar {
+    manifest {
+        attributes(
+                'Main-Class': 'CalendarRunner'
+        )
+    }
+}
+
+
 checkstyle {
     toolVersion = '10.23.1'
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
@@ -70,27 +79,27 @@ tasks.withType(Checkstyle).configureEach {
 
 pitest {
     targetClasses = ['CalendarRunner']
-    targetTests = ['*Test*']// Change to your package name
+    targetTests = ['*Test*']
     threads = 4
     outputFormats = ['XML', 'HTML']
     verbose = true
-    useClasspathFile = true  // Helps with Windows long classpath issues
+    useClasspathFile = true
     failWhenNoMutations = false
     timestampedReports = false
 
-    // JVM arguments for the PITest process
+
     jvmArgs = ['-Xmx1024m']
 
-    // Optional: Exclude certain methods or classes from mutation
+
     excludedMethods = ['toString', 'hashCode', 'equals']
     excludedClasses = ['*Test*', '*.*Test']
 
-    // Optional: Set mutation operators (default is usually fine)
+
     mutators = ['DEFAULTS']
 
-    // Optional: Coverage threshold (percentage)
+
     coverageThreshold = 0
 
-    // Optional: Mutation threshold (percentage)
+
     mutationThreshold = 0
 }

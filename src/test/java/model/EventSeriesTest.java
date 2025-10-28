@@ -1,6 +1,8 @@
 package model;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import calendar.model.EventSeries;
 import calendar.model.Ievent;
@@ -71,4 +73,79 @@ public class EventSeriesTest {
     assertEquals(DayOfWeek.MONDAY, events.get(2).getStartDateTime().getDayOfWeek());
     assertEquals(DayOfWeek.WEDNESDAY, events.get(3).getStartDateTime().getDayOfWeek());
   }
+
+  @Test
+  public void testEndDateBeforeStartNoEventsGenerated() {
+    EventSeries series = new EventSeries("s2", Set.of(DayOfWeek.MONDAY));
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    LocalDate endDate = LocalDate.of(2025, 5, 1); // before start
+    List<Ievent> events = series.generateEvents("M", start, null, -1, endDate);
+    assertEquals(0, events.size());
+  }
+
+
+  @Test
+  public void testAllDayEventsWhenEndTimeNull() {
+    EventSeries series = new EventSeries("s4", Set.of(DayOfWeek.MONDAY));
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    List<Ievent> events = series.generateEvents("All Day", start, null, 1, null);
+    assertEquals(1, events.size());
+    assertNull(events.get(0).getEndDateTime());
+  }
+
+
+  @Test
+  public void testGettersReturnDefensiveCopies() {
+    Set<DayOfWeek> days = new HashSet<>();
+    days.add(DayOfWeek.MONDAY);
+    EventSeries series = new EventSeries("s6", days);
+
+    assertEquals("s6", series.getSeriesId());
+    Set<DayOfWeek> fetchedDays = series.getRepeatDays();
+    fetchedDays.clear();
+    assertEquals(1, series.getRepeatDays().size());
+  }
+
+  @Test
+  public void testGetSeriesId() {
+    Set<DayOfWeek> days = Set.of(DayOfWeek.MONDAY);
+    EventSeries series = new EventSeries("series1", days);
+
+    assertEquals("series1", series.getSeriesId());
+  }
+
+
+  @Test
+  public void testGetRepeatDaysReturnsDefensiveCopy() {
+    Set<DayOfWeek> days = new HashSet<>();
+    days.add(DayOfWeek.MONDAY);
+    EventSeries series = new EventSeries("series-abc", days);
+
+    Set<DayOfWeek> returnedDays = series.getRepeatDays();
+    assertEquals(1, returnedDays.size());
+    assertTrue(returnedDays.contains(DayOfWeek.MONDAY));
+
+
+    returnedDays.add(DayOfWeek.TUESDAY);
+    assertEquals(1, series.getRepeatDays().size());
+  }
+
+
+  @Test
+  public void testGetEventsReturnsEmptyListInitiallyAndDefensiveCopy() {
+    Set<DayOfWeek> days = Set.of(DayOfWeek.MONDAY);
+    EventSeries series = new EventSeries("series-xyz", days);
+
+    List<Ievent> events = series.getEvents();
+    assertTrue(events.isEmpty());
+    events.add(null);
+    assertTrue(series.getEvents().isEmpty());
+  }
+
+
+
+
+
+
+
 }
