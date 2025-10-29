@@ -53,11 +53,9 @@ public class EventSeries {
     if (endDateTime != null && !startDateTime.toLocalDate().equals(endDateTime.toLocalDate())) {
       throw new IllegalArgumentException("Event in a series must start and end on the same day.");
     }
-
     if (occurrences <= 0 && endDate == null) {
       throw new IllegalArgumentException("Either occurrences or endDate must be provided.");
     }
-
     events.clear();
     LocalTime startTime = startDateTime.toLocalTime();
     LocalTime endTime = endDateTime != null ? endDateTime.toLocalTime() : null;

@@ -383,14 +383,11 @@ public class EventTest {
     ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 11, 8, 0, 0, 0, ZoneId.of("America/New_York"));
     ZonedDateTime end1 = ZonedDateTime.of(2025, 5, 10, 17, 0, 0, 0, ZoneId.of("America/New_York"));
     ZonedDateTime end2 = ZonedDateTime.of(2025, 5, 11, 17, 0, 0, 0,
-        ZoneId.of("America/New_York")); // must match start2
-
+        ZoneId.of("America/New_York"));
     Event e1 = new Event("Work", start1);
     e1.setEndDateTime(end1);
-
     Event e2 = new Event("Work", start2);
     e2.setEndDateTime(end2);
-
     assertFalse(e1.equals(e2));
   }
 
@@ -408,7 +405,6 @@ public class EventTest {
 
     assertFalse(e1.equals(e2));
   }
-
 
 
   @Test
@@ -483,7 +479,6 @@ public class EventTest {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 11, 9, 0, 0, 0, TIMEZONE);
     EventSeries series = new EventSeries("S3", Set.of(DayOfWeek.SUNDAY));
     List<Ievent> events = series.generateEvents("Meeting", start, null, 3, null);
-
     assertEquals(3, events.size());
     for (Ievent e : events) {
       assertEquals("Meeting", e.getSubject());
@@ -494,17 +489,14 @@ public class EventTest {
 
   @Test
   public void testGenerateEventsByEndDate() {
-    ZonedDateTime start = ZonedDateTime.of(2025, 5, 11, 9, 0, 0, 0, TIMEZONE); // Sunday
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 11, 9, 0, 0, 0, TIMEZONE);
     LocalDate endDate = LocalDate.of(2025, 5, 25);
     EventSeries series = new EventSeries("S4", Set.of(DayOfWeek.SUNDAY));
     List<Ievent> events = series.generateEvents("Meeting", start, null, -1, endDate);
-
-    assertEquals(3, events.size()); // Sundays: 11, 18, 25 May
+    assertEquals(3, events.size());
     for (Ievent e : events) {
       assertEquals("Meeting", e.getSubject());
       assertEquals("S4", ((Event) e).getSeriesId());
     }
   }
-
-  
 }

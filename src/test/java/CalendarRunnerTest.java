@@ -285,13 +285,11 @@ public class CalendarRunnerTest {
 
   @Test
   public void testMainCallsSystemExit() {
-    // Arrange
     final boolean[] exited = {false};
     SecurityManager originalSecurityManager = System.getSecurityManager();
     System.setSecurityManager(new SecurityManager() {
       @Override
       public void checkPermission(java.security.Permission perm) {
-        // Allow all
       }
 
       @Override
@@ -302,7 +300,6 @@ public class CalendarRunnerTest {
     });
 
     try {
-      // Act
       CalendarRunner.main(new String[0]);
     } catch (SecurityException e) {
       assertTrue("System.exit should have been called", exited[0]);
@@ -313,22 +310,16 @@ public class CalendarRunnerTest {
 
   @Test
   public void testRunTriggersExceptionAndPrintsStackTrace() throws IOException {
-    // Create a temporary directory where a file is expected, to trigger IOException
     File tempDir = new File(System.getProperty("java.io.tmpdir"), "testDir_" + System.nanoTime());
-    assertTrue(tempDir.mkdir());  // Create as directory instead of file
-
+    assertTrue(tempDir.mkdir());
     String[] args = {"--mode", "headless", tempDir.getAbsolutePath()};
-
     int exitCode = CalendarRunner.run(args);
     assertEquals("Should return exit code 1 on exception", 1, exitCode);
-
     String errOutput = errContent.toString().trim();
     assertTrue("Error output should not be empty", errOutput.length() > 0);
-
     boolean hasStackTrace = errOutput.contains("Exception")
         || errOutput.contains("at ")
         || errOutput.contains("Caused by:");
-
     assertTrue("printStackTrace output should be visible in stderr:\n" + errOutput,
         hasStackTrace);
   }
@@ -378,7 +369,7 @@ public class CalendarRunnerTest {
   @Test
   public void testMainExitsWhenModeFlagIsInvalid() {
     final SecurityManager originalSm = System.getSecurityManager();
-    final int[] exitStatus = new int[] { Integer.MIN_VALUE };
+    final int[] exitStatus = new int[] {Integer.MIN_VALUE};
     System.setSecurityManager(new SecurityManager() {
       @Override
       public void checkPermission(java.security.Permission perm) {
@@ -395,7 +386,7 @@ public class CalendarRunnerTest {
     System.setErr(new java.io.PrintStream(err));
     try {
       try {
-        CalendarRunner.main(new String[]{"--modex", "interactive"});
+        CalendarRunner.main(new String[] {"--modex", "interactive"});
         org.junit.Assert.fail("Expected System.exit to be called for invalid mode flag");
       } catch (SecurityException se) {
         org.junit.Assert.assertEquals(

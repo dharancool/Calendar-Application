@@ -396,7 +396,6 @@ public class CalendarTest {
     assertTrue(content.contains("\"Event,With,Comma\""));
     assertTrue(content.contains("Office\nRoom"));
     assertTrue(content.contains(",,False"));
-
     new File(path).delete();
   }
 
@@ -405,7 +404,6 @@ public class CalendarTest {
   public void testEventWithoutEndDateIsHandled() {
     Ievent e = new Event("NoEnd", ZonedDateTime.of(2025, 10, 10, 10, 0, 0, 0, TIMEZONE));
     calendar.addEvent(e);
-
     List<Ievent> events = calendar.getEventsOnDate(LocalDate.of(2025, 10, 10));
     assertFalse(events.isEmpty());
   }
@@ -414,7 +412,6 @@ public class CalendarTest {
   public void testIsBusyWithDefaultEndTime1() {
     Ievent e = new Event("DefaultEnd", ZonedDateTime.of(2025, 10, 10, 10, 0, 0, 0, TIMEZONE));
     calendar.addEvent(e);
-
     ZonedDateTime check = ZonedDateTime.of(2025, 10, 10, 15, 0, 0, 0, TIMEZONE);
     assertTrue(calendar.isBusy(check));
   }
@@ -549,7 +546,6 @@ public class CalendarTest {
   }
 
 
-
   @Test
   public void testGetEventsInRangeWithNullEndDate1() {
     ZonedDateTime start = ZonedDateTime.now(TIMEZONE);
@@ -625,17 +621,13 @@ public class CalendarTest {
     e.setDescription("desc\"quote\"");
     e.setLocation("loc\nnewline");
     e.setStatus(EventStatus.PRIVATE);
-
     calendar.addEvent(e);
-
     String path = "test.csv";
     String exportedPath = calendar.exportToCsv(path);
     String content = Files.readString(Paths.get(exportedPath));
-
     assertTrue(content.contains("\"text,with,comma\""));
     assertTrue(content.contains("\"desc\"\"quote\"\"\""));
     assertTrue(content.contains("\"loc\nnewline\""));
-
     new File(exportedPath).delete();
   }
 
@@ -645,9 +637,7 @@ public class CalendarTest {
     ZonedDateTime start = ZonedDateTime.now();
     Ievent e1 = new Event("Duplicate", start);
     Ievent e2 = new Event("Duplicate", start);
-
     calendar.addEvent(e1);
-
     Exception exception = assertThrows(IllegalArgumentException.class, () -> {
       calendar.addEvent(e2);
     });
@@ -746,14 +736,382 @@ public class CalendarTest {
     new File(exportedPath).delete();
   }
 
+  @Test
+  public void testAddEventsSortsEventsAfterAdding() {
+    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 7, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start3 = ZonedDateTime.of(2025, 5, 6, 10, 0, 0, 0, TIMEZONE);
 
+    Event e1 = new Event("Event1", start1);
+    Event e2 = new Event("Event2", start2);
+    Event e3 = new Event("Event3", start3);
 
+    calendar.addEvents(List.of(e1, e2, e3));
 
+    List<Ievent> events = calendar.getAllEvents();
+    assertEquals(3, events.size());
+    assertEquals("Event2", events.get(0).getSubject());
+    assertEquals("Event3", events.get(1).getSubject());
+    assertEquals("Event1", events.get(2).getSubject());
+  }
 
+  @Test
+  public void testGetEventsOnDateBoundaryConditions() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end = ZonedDateTime.of(2025, 5, 7, 11, 0, 0, 0, TIMEZONE);
+    Event e = new Event("MultiDay", start);
+    e.setEndDateTime(end);
+    calendar.addEvent(e);
+    assertEquals(1, calendar.getEventsOnDate(LocalDate.of(2025, 5, 5)).size());
+    assertEquals(1, calendar.getEventsOnDate(LocalDate.of(2025, 5, 7)).size());
+    assertEquals(0, calendar.getEventsOnDate(LocalDate.of(2025, 5, 4)).size());
+    assertEquals(0, calendar.getEventsOnDate(LocalDate.of(2025, 5, 8)).size());
+  }
 
+  @Test
+  public void testGetEventsInRangeBoundaryConditions() {
+    ZonedDateTime eventStart = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime eventEnd = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Event", eventStart);
+    e.setEndDateTime(eventEnd);
+    calendar.addEvent(e);
+    ZonedDateTime rangeStart = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime rangeEnd = ZonedDateTime.of(2025, 5, 5, 12, 0, 0, 0, TIMEZONE);
+    assertEquals(1, calendar.getEventsInRange(rangeStart, rangeEnd).size());
+    rangeStart = ZonedDateTime.of(2025, 5, 5, 9, 0, 0, 0, TIMEZONE);
+    rangeEnd = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    assertEquals(1, calendar.getEventsInRange(rangeStart, rangeEnd).size());
+    rangeStart = ZonedDateTime.of(2025, 5, 5, 9, 0, 0, 0, TIMEZONE);
+    rangeEnd = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    assertEquals(0, calendar.getEventsInRange(rangeStart, rangeEnd).size());
+    rangeStart = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    rangeEnd = ZonedDateTime.of(2025, 5, 5, 12, 0, 0, 0, TIMEZONE);
+    assertEquals(0, calendar.getEventsInRange(rangeStart, rangeEnd).size());
+  }
 
+  @Test
+  public void testIsBusyBoundaryConditions() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Event", start);
+    e.setEndDateTime(end);
+    calendar.addEvent(e);
+    assertTrue(calendar.isBusy(start));
+    assertFalse(calendar.isBusy(end));
+    assertTrue(calendar.isBusy(end.minusNanos(1)));
+    assertTrue(calendar.isBusy(start.plusNanos(1)));
+  }
 
+  @Test
+  public void testExportToCsvWithAllDayEvent() throws Exception {
+    ZonedDateTime date = ZonedDateTime.of(2025, 5, 5, 0, 0, 0, 0, TIMEZONE);
+    Event e = Event.createAllDayEvent("All Day", date);
+    calendar.addEvent(e);
+    java.nio.file.Path tempFile = java.nio.file.Files.createTempFile("calendar", ".csv");
+    tempFile.toFile().deleteOnExit();
+    String path = calendar.exportToCsv(tempFile.toString());
+    String content = java.nio.file.Files.readString(java.nio.file.Paths.get(path));
+    assertTrue(content.contains("All Day"));
+    assertTrue(content.contains("True"));
+  }
 
+  @Test
+  public void testExportToCsvWithPrivateEvent() throws Exception {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Private Event", start);
+    e.setStatus(EventStatus.PRIVATE);
+    calendar.addEvent(e);
+    java.nio.file.Path tempFile = java.nio.file.Files.createTempFile("calendar", ".csv");
+    tempFile.toFile().deleteOnExit();
+    String path = calendar.exportToCsv(tempFile.toString());
+    String content = java.nio.file.Files.readString(java.nio.file.Paths.get(path));
+    assertTrue(content.contains("Private Event"));
+    String[] lines = content.split("\n");
+    assertTrue(lines[1].trim().endsWith("True"));
+  }
 
+  @Test
+  public void testExportToCsvWithPublicEvent() throws Exception {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Public Event", start);
+    e.setStatus(EventStatus.PUBLIC);
+    calendar.addEvent(e);
+    java.nio.file.Path tempFile = java.nio.file.Files.createTempFile("calendar", ".csv");
+    tempFile.toFile().deleteOnExit();
+    String path = calendar.exportToCsv(tempFile.toString());
+    String content = java.nio.file.Files.readString(java.nio.file.Paths.get(path));
+    assertTrue(content.contains("Public Event"));
+    String[] lines = content.split("\n");
+    assertTrue(lines[1].trim().endsWith("False"));
+  }
 
+  @Test
+  public void testFindEventsWithEndDateTimeFilter() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end1 = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end2 = ZonedDateTime.of(2025, 5, 5, 12, 0, 0, 0, TIMEZONE);
+
+    Event e1 = new Event("Event1", start);
+    e1.setEndDateTime(end1);
+    Event e2 = new Event("Event1", start);
+    e2.setEndDateTime(end2);
+    e2.setEndDateTime(end2);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    List<Ievent> found = calendar.findEvents("Event1", start, end1);
+    assertEquals(1, found.size());
+    assertEquals(end1, found.get(0).getEndDateTime());
+  }
+
+  @Test
+  public void testGetEventsInRangeWithOverlappingEvents() {
+    ZonedDateTime event1Start = ZonedDateTime.of(2025, 5, 5, 9, 0, 0, 0, TIMEZONE);
+    ZonedDateTime event1End = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    ZonedDateTime event2Start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime event2End = ZonedDateTime.of(2025, 5, 5, 12, 0, 0, 0, TIMEZONE);
+
+    Event e1 = new Event("Event1", event1Start);
+    e1.setEndDateTime(event1End);
+    Event e2 = new Event("Event2", event2Start);
+    e2.setEndDateTime(event2End);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    ZonedDateTime queryStart = ZonedDateTime.of(2025, 5, 5, 10, 30, 0, 0, TIMEZONE);
+    ZonedDateTime queryEnd = ZonedDateTime.of(2025, 5, 5, 10, 45, 0, 0, TIMEZONE);
+    List<Ievent> events = calendar.getEventsInRange(queryStart, queryEnd);
+    assertEquals(2, events.size());
+  }
+
+  @Test
+  public void testIsBusyWithEventHavingNoEndTime() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Event", start);
+    calendar.addEvent(e);
+    assertTrue(calendar.isBusy(start.plusHours(4)));
+    assertTrue(calendar.isBusy(start.plusHours(8)));
+    assertFalse(calendar.isBusy(start.plusHours(9)));
+    assertFalse(calendar.isBusy(start.plusHours(10)));
+  }
+
+  @Test
+  public void testGetAllEventsReturnsDefensiveCopy() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Event", start);
+    calendar.addEvent(e);
+    List<Ievent> events1 = calendar.getAllEvents();
+    List<Ievent> events2 = calendar.getAllEvents();
+    events1.clear();
+    assertEquals(1, events2.size());
+    assertEquals(1, calendar.getAllEvents().size());
+  }
+
+  @Test
+  public void testExportToCsvEscapesNewlineInFields() throws Exception {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Event with\nNewline", start);
+    e.setDescription("Description\nwith\nnewlines");
+    calendar.addEvent(e);
+
+    java.nio.file.Path tempFile = java.nio.file.Files.createTempFile("calendar", ".csv");
+    tempFile.toFile().deleteOnExit();
+    String path = calendar.exportToCsv(tempFile.toString());
+    String content = java.nio.file.Files.readString(java.nio.file.Paths.get(path));
+    assertTrue(content.contains("\"Event with\nNewline\""));
+    assertTrue(content.contains("\"Description\nwith\nnewlines\""));
+  }
+
+  @Test
+  public void testAddEventMaintainsChronologicalOrder() {
+    ZonedDateTime start3 = ZonedDateTime.of(2025, 5, 7, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 6, 10, 0, 0, 0, TIMEZONE);
+    Event e3 = new Event("Event3", start3);
+    Event e1 = new Event("Event1", start1);
+    Event e2 = new Event("Event2", start2);
+    calendar.addEvent(e3);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    List<Ievent> events = calendar.getAllEvents();
+    assertEquals(3, events.size());
+    assertTrue(events.get(0).getStartDateTime().isBefore(events.get(1).getStartDateTime()));
+    assertTrue(events.get(1).getStartDateTime().isBefore(events.get(2).getStartDateTime()));
+  }
+
+  @Test
+  public void testFindEventsWithSubjectFilterOnly() {
+    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 6, 10, 0, 0, 0, TIMEZONE);
+    Event e1 = new Event("Meeting", start1);
+    Event e2 = new Event("Lunch", start2);
+    Event e3 = new Event("Meeting", start2);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    calendar.addEvent(e3);
+    List<Ievent> found = calendar.findEvents("Meeting", null, null);
+    assertEquals(2, found.size());
+    assertEquals("Meeting", found.get(0).getSubject());
+    assertEquals("Meeting", found.get(1).getSubject());
+  }
+
+  @Test
+  public void testFindEventsWithSubjectFilterNoMatch() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Meeting", start);
+    calendar.addEvent(e);
+    List<Ievent> found = calendar.findEvents("Lunch", null, null);
+    assertEquals(0, found.size());
+  }
+
+  @Test
+  public void testFindEventsWithStartDateTimeFilterOnly() {
+    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 6, 10, 0, 0, 0, TIMEZONE);
+    Event e1 = new Event("Event1", start1);
+    Event e2 = new Event("Event2", start2);
+    Event e3 = new Event("Event3", start1);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    calendar.addEvent(e3);
+    List<Ievent> found = calendar.findEvents(null, start1, null);
+    assertEquals(2, found.size());
+    assertEquals(start1, found.get(0).getStartDateTime());
+    assertEquals(start1, found.get(1).getStartDateTime());
+  }
+
+  @Test
+  public void testFindEventsWithStartDateTimeFilterNoMatch() {
+    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 6, 10, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Event", start1);
+    calendar.addEvent(e);
+    List<Ievent> found = calendar.findEvents(null, start2, null);
+    assertEquals(0, found.size());
+  }
+
+  @Test
+  public void testFindEventsWithEndDateTimeFilterOnly() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end1 = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end2 = ZonedDateTime.of(2025, 5, 5, 12, 0, 0, 0, TIMEZONE);
+    Event e1 = new Event("Event1", start);
+    e1.setEndDateTime(end1);
+    Event e2 = new Event("Event2", start);
+    e2.setEndDateTime(end2);
+    Event e3 = new Event("Event3", start);
+    e3.setEndDateTime(end1);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    calendar.addEvent(e3);
+    List<Ievent> found = calendar.findEvents(null, null, end1);
+    assertEquals(2, found.size());
+    assertEquals(end1, found.get(0).getEndDateTime());
+    assertEquals(end1, found.get(1).getEndDateTime());
+  }
+
+  @Test
+  public void testFindEventsWithEndDateTimeFilterNoMatch() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end1 = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end2 = ZonedDateTime.of(2025, 5, 5, 12, 0, 0, 0, TIMEZONE);
+    Event e = new Event("Event", start);
+    e.setEndDateTime(end1);
+    calendar.addEvent(e);
+    List<Ievent> found = calendar.findEvents(null, null, end2);
+    assertEquals(0, found.size());
+  }
+
+  @Test
+  public void testFindEventsWithSubjectAndStartDateTimeFilters() {
+    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 6, 10, 0, 0, 0, TIMEZONE);
+    Event e1 = new Event("Meeting", start1);
+    Event e2 = new Event("Meeting", start2);
+    Event e3 = new Event("Lunch", start1);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    calendar.addEvent(e3);
+    List<Ievent> found = calendar.findEvents("Meeting", start1, null);
+    assertEquals(1, found.size());
+    assertEquals("Meeting", found.get(0).getSubject());
+    assertEquals(start1, found.get(0).getStartDateTime());
+  }
+
+  @Test
+  public void testFindEventsWithSubjectAndEndDateTimeFilters() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end1 = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end2 = ZonedDateTime.of(2025, 5, 5, 12, 0, 0, 0, TIMEZONE);
+    Event e1 = new Event("Meeting", start);
+    e1.setEndDateTime(end1);
+    Event e2 = new Event("Meeting", start);
+    e2.setEndDateTime(end2);
+    Event e3 = new Event("Lunch", start);
+    e3.setEndDateTime(end1);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    calendar.addEvent(e3);
+    List<Ievent> found = calendar.findEvents("Meeting", null, end1);
+    assertEquals(1, found.size());
+    assertEquals("Meeting", found.get(0).getSubject());
+    assertEquals(end1, found.get(0).getEndDateTime());
+  }
+
+  @Test
+  public void testFindEventsWithNullEndDateTimeInEvent() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    Event e1 = new Event("Event1", start);
+    Event e2 = new Event("Event2", start);
+    e2.setEndDateTime(end);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    List<Ievent> found = calendar.findEvents(null, null, null);
+    assertEquals(2, found.size());
+    found = calendar.findEvents(null, null, end);
+    assertEquals(1, found.size());
+    assertEquals(end, found.get(0).getEndDateTime());
+  }
+
+  @Test
+  public void testFindEventsSubjectExactMatch() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    Event e1 = new Event("Meeting", start);
+    Event e2 = new Event("Meeting1", start);
+    Event e3 = new Event("Team Meeting", start);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    calendar.addEvent(e3);
+    List<Ievent> found = calendar.findEvents("Meeting", null, null);
+    assertEquals(1, found.size());
+    assertEquals("Meeting", found.get(0).getSubject());
+  }
+
+  @Test
+  public void testFindEventsStartDateTimeExactMatch() {
+    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 5, 10, 0, 1, 0, TIMEZONE);
+    Event e1 = new Event("Event1", start1);
+    Event e2 = new Event("Event2", start2);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    List<Ievent> found = calendar.findEvents(null, start1, null);
+    assertEquals(1, found.size());
+    assertEquals(start1, found.get(0).getStartDateTime());
+  }
+
+  @Test
+  public void testFindEventsEndDateTimeExactMatch() {
+    ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end1 = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
+    ZonedDateTime end2 = ZonedDateTime.of(2025, 5, 5, 11, 0, 1, 0, TIMEZONE);
+    Event e1 = new Event("Event1", start);
+    e1.setEndDateTime(end1);
+    Event e2 = new Event("Event2", start);
+    e2.setEndDateTime(end2);
+    calendar.addEvent(e1);
+    calendar.addEvent(e2);
+    List<Ievent> found = calendar.findEvents(null, null, end1);
+    assertEquals(1, found.size());
+    assertEquals(end1, found.get(0).getEndDateTime());
+  }
 }

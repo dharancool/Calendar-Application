@@ -20,11 +20,11 @@ import org.junit.Test;
 public class HeadlessViewTest {
 
   private static final String VALID_FILE =
-      "/Users/dharan/f25-hw4-calendar-1-group-Team_Robust/res/commands.txt";
+      "res/commands.txt";
   private static final String FILE_WITHOUT_EXIT =
-      "/Users/dharan/f25-hw4-calendar-1-group-Team_Robust/res/invalid.txt";
+      "res/invalid.txt";
   private static final String EMPTY_FILE =
-      "/Users/dharan/f25-hw4-calendar-1-group-Team_Robust/res/empty.txt";
+      "res/empty.txt";
 
   private HeadlessView view;
 
