@@ -78,7 +78,7 @@ tasks.withType(Checkstyle).configureEach {
 }
 
 pitest {
-    targetClasses = ['CalendarRunner']
+    targetClasses = ['calendar.*']
     targetTests = ['*Test*']
     threads = 4
     outputFormats = ['XML', 'HTML']

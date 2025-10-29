@@ -1,20 +1,29 @@
 package controller;
 
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import calendar.controller.CalendarController;
 import calendar.model.Calendar;
+import calendar.model.EventSeries;
 import calendar.model.EventStatus;
 import calendar.model.Icalendar;
 import calendar.model.Ievent;
 import calendar.view.IcalendarView;
 import java.io.File;
+import java.time.DayOfWeek;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.Before;
 import org.junit.Test;
+
 
 /**
  * Test for Calendar Controller.
@@ -33,6 +42,8 @@ public class CalendarControllerTest {
     view = new TestView();
     controller = new CalendarController(model, view);
   }
+
+  private static final ZoneId TIMEZONE = ZoneId.of("America/New_York");
 
   @Test
   public void testCreateSingleEvent() {
@@ -1026,4 +1037,214 @@ public class CalendarControllerTest {
       return new ArrayList<>(messages);
     }
   }
+
+  @Test
+  public void testGenerateEventsStopsExactlyAtOneOccurrence() {
+    Set<DayOfWeek> days = Set.of(DayOfWeek.MONDAY);
+    EventSeries series = new EventSeries("s-limit", days);
+    ZonedDateTime start = ZonedDateTime.of(2025, 1, 6, 10, 0, 0, 0, TIMEZONE);
+
+
+    List<Ievent> events = series.generateEvents("OneOnly", start, start.plusHours(1), 1, null);
+
+    assertEquals(1, events.size());
+  }
+
+  @Test
+  public void testStartSkipsBlanksThenExits() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    final CalendarController c = new CalendarController(m, v);
+    v.addCommand("");
+    v.addCommand("   ");
+    v.addCommand("exit");
+    c.start();
+
+    List<String> msgs = v.getMessages();
+    assertTrue(msgs.get(0).contains("started"));
+    assertTrue(msgs.get(msgs.size() - 1).contains("Exiting"));
+  }
+
+
+  @Test
+  public void testProcessCommandExitNoError() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand("exit");
+
+    assertEquals("", v.getLastError());
+  }
+
+  @Test
+  public void testCreateEventSeriesPersistsSeriesIdAndMessage() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand(
+        "create event \"Standup\" from "
+            +
+            "2025-05-05T09:00 to 2025-05-05T09:10 repeats MTWRF for 3 times");
+
+    List<Ievent> all = m.getAllEvents();
+    assertFalse(all.isEmpty());
+    String sid = all.get(0).getSeriesId();
+    for (Ievent e : all) {
+      assertEquals(sid, e.getSeriesId());
+    }
+    assertNotNull(sid);
+    assertTrue(v.getLastMessage().contains("Event series created: Standup (3 events)"));
+  }
+
+
+  @Test
+  public void testCreateSeriesWithMixedValidAndInvalidDayCode() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand(
+        "create event A from 2025-05-05T10:00 to 2025-05-05T11:00 repeats MX for 2 times");
+    assertTrue(v.getLastError().contains("Invalid day code")
+        ||
+        v.getLastError().contains("Failed to create event"));
+  }
+
+
+  @Test
+  public void testStatusDefaultsToPublicWhenNotPrivate() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand("create event S from 2025-05-05T10:00 to 2025-05-05T11:00");
+    c.processCommand("edit event status S from 2025-05-05T10:00 to 2025-05-05T11:00 with PuBlIc");
+    assertEquals(EventStatus.PUBLIC, m.getAllEvents().get(0).getStatus());
+  }
+
+
+  @Test
+  public void testEditSingleEventMultipleMatchesShowsSpecificError() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand("create event D from 2025-05-05T10:00 to 2025-05-05T11:00");
+    c.processCommand("create event D from 2025-05-05T10:00 to 2025-05-05T12:00");
+    c.processCommand("edit event subject D from 2025-05-05T10:00 with X");
+
+    assertTrue(v.getLastError().contains("Multiple events found"));
+  }
+
+
+  @Test
+  public void testEditEventsFromStartTriggersSplitAndNewSeriesIds() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand(
+        "create event \"R\" from 2025-06-02T09:00 to 2025-06-02T10:00 repeats MTWRF for 4 times");
+    List<Ievent> before = m.getAllEvents();
+    String oldSid = before.get(0).getSeriesId();
+
+    c.processCommand("edit events start \"R\" from 2025-06-03T09:00 with 2025-06-03T10:00");
+
+    List<Ievent> after = m.getAllEvents();
+    int changed = 0;
+    int unchanged = 0;
+    for (Ievent e : after) {
+      if (e.getStartDateTime().getHour() == 10) {
+        changed++;
+        assertNotEquals(oldSid, e.getSeriesId());
+      } else {
+        unchanged++;
+        assertEquals(oldSid, e.getSeriesId());
+      }
+    }
+    assertTrue(changed >= 2);
+    assertTrue(unchanged >= 1);
+  }
+
+  @Test
+  public void testPrintRangeHeaderContainsZoneTimestamp() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand("create event X from 2025-09-01T08:00 to 2025-09-01T09:00");
+    c.processCommand("print events from 2025-09-01T00:00 to 2025-09-02T00:00");
+
+    String header = v.getMessages().get(1);
+    assertTrue(header.startsWith("Events from 2025-09-01T00:00-04:00[America/New_York]"));
+    assertTrue(header.contains(" to 2025-09-02T00:00-04:00[America/New_York]:"));
+  }
+
+
+  @Test
+  public void testPrintEventsOnDateShowsNawhenNoEnd() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand("create event X from 2025-08-01T10:00 to 2025-08-01T11:00");
+    m.getAllEvents().get(0).setEndDateTime(null);
+    c.processCommand("print events on 2025-08-01");
+
+    String joined = v.getMessages().toString();
+    assertTrue(joined.contains("N/A"));
+  }
+
+
+  @Test
+  public void testEditSeriesSubjectDoesNotSplitIds() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+    c.processCommand(
+        "create event \"Block\" from 2025-07-01T09:00 to 2025-07-01T10:00 repeats MW for 3 times");
+    String sid = m.getAllEvents().get(0).getSeriesId();
+
+    c.processCommand("edit series subject \"Block\" from 2025-07-02T09:00 with Renamed");
+
+    for (Ievent e : m.getAllEvents()) {
+      assertEquals("Renamed", e.getSubject());
+      assertEquals(sid, e.getSeriesId());
+    }
+  }
+
+
+  @Test
+  public void testExportFailureSurfacesMessage() {
+    TestView v = new TestView();
+    // Minimal shim calendar throwing on export
+    Icalendar m = new Calendar() {
+      @Override
+      public String exportToCsv(String f) throws Exception {
+        throw new Exception("disk full");
+      }
+    };
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand("export cal any.csv");
+    assertTrue(v.getLastError().contains("disk full"));
+  }
+
+  @Test
+  public void testEditEventWithMalformedOptionalEndIsRejected() {
+    TestView v = new TestView();
+    Icalendar m = new Calendar();
+    CalendarController c = new CalendarController(m, v);
+
+    c.processCommand("create event Z from 2025-05-05T10:00 to 2025-05-05T11:00");
+
+
+    c.processCommand("edit event subject Z from 2025-05-05T10:00 to 2025-05-05T11-00 with NewZ");
+
+    assertTrue(v.getLastError().contains("Error processing command: Invalid edit event syntax"));
+  }
+
+
 }
