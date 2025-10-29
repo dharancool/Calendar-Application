@@ -34,7 +34,6 @@ public class Event implements Ievent {
     if (startDateTime == null) {
       throw new IllegalArgumentException("Start date/time cannot be null");
     }
-
     this.subject = subject;
     this.startDateTime = startDateTime;
     this.status = EventStatus.PUBLIC;
@@ -155,7 +154,6 @@ public class Event implements Ievent {
     if (!(o instanceof Event)) {
       return false;
     }
-
     Event event = (Event) o;
     return Objects.equals(subject, event.subject)
         && Objects.equals(startDateTime, event.startDateTime)
@@ -172,7 +170,4 @@ public class Event implements Ievent {
     return String.format("Event{subject='%s', start=%s, end=%s, location='%s'}",
         subject, startDateTime, endDateTime, location);
   }
-
-
-
 }
