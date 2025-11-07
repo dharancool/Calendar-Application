@@ -1,0 +1,25 @@
+
+create event "Team Meeting" from 2025-10-10T10:00 to 2025-05-05T11:00
+
+
+create event "Lunch" on 2025-05-05
+
+
+create event "Yoga Class" from 2025-05-06T07:00 to 2025-05-06T08:00 repeats MW for 4 times
+
+create event "Daily Standup" from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MTWRF until 2025-05-16
+
+print events on 2025-05-05
+print events from 2025-05-05T07:00 to 2025-05-06T23:00
+
+show status on 2025-05-05T10:30
+
+edit event subject "Team Meeting" from 2025-05-05T10:00 to "Project Sync"
+
+edit events subject "Yoga Class" from 2025-05-06T07:00 with "Morning Yoga"
+
+edit series start "Daily Standup" from 2025-05-05T09:00 with 2025-05-05T09:15
+
+export cal mycalendar.csv
+
+exit
