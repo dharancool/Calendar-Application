@@ -1,7 +1,6 @@
 Subject,Start Date,Start Time,End Date,End Time,All Day Event,Description,Location,Private
 Lunch,05/05/2025,08:00 AM,05/05/2025,05:00 PM,True,,,False
 Daily Standup,05/05/2025,09:15 AM,05/05/2025,09:30 AM,False,,,False
-Team Meeting,05/05/2025,10:00 AM,05/05/2025,11:00 AM,False,,,False
 Daily Standup,05/05/2025,09:15 AM,05/06/2025,09:30 AM,False,,,False
 Yoga Class,05/07/2025,07:00 AM,05/07/2025,08:00 AM,False,,,False
 Daily Standup,05/05/2025,09:15 AM,05/07/2025,09:30 AM,False,,,False
