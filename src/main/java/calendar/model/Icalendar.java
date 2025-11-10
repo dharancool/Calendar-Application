@@ -1,6 +1,7 @@
 package calendar.model;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 
@@ -91,4 +92,15 @@ public interface Icalendar {
    * @throws Exception if export fails
    */
   String exportToCsv(String filePath) throws Exception;
+
+  /**
+   * Exports the calendar to a file in the specified format.
+   *
+   * @param filePath the path where the file should be saved
+   * @param format   the export format (CSV or ICAL)
+   * @param timezone the timezone of the calendar
+   * @return the absolute path of the created file
+   * @throws Exception if export fails
+   */
+  String export(String filePath, ExportFormat format, ZoneId timezone) throws Exception;
 }
