@@ -1,78 +1,35 @@
 package calendar.model;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Implementation of Icalendar that manages events with timezone support.
- * Invariant: All events are stored in the calendar's timezone.
- * Invariant: No two non-cancelled events can have overlapping times.
+ * Implementation of a calendar that stores and manages events.
+ * Uses a list-based representation for flexibility.
+ * Invariants:
+ * - No two events can have the same subject, start date/time, and end date/time
+ * - All events are stored in chronological order
  */
 public class Calendar implements Icalendar {
-  private String name;
-  private ZoneId timezone;
   private final List<Ievent> events;
 
   /**
-   * Creates a new calendar with a name and timezone.
-   *
-   * @param name the calendar name
-   * @param timezone the timezone
-   * @throws IllegalArgumentException if parameters are invalid
+   * Creates a new empty calendar.
    */
-  public Calendar(String name, ZoneId timezone) {
-    if (name == null || name.trim().isEmpty()) {
-      throw new IllegalArgumentException("Calendar name cannot be null or empty");
-    }
-    if (timezone == null) {
-      throw new IllegalArgumentException("Timezone cannot be null");
-    }
-
-    this.name = name.trim();
-    this.timezone = timezone;
+  public Calendar() {
     this.events = new ArrayList<>();
-  }
-
-  @Override
-  public String getName() {
-    return name;
-  }
-
-  @Override
-  public ZoneId getTimezone() {
-    return timezone;
-  }
-
-  @Override
-  public void modifyProperty(CalendarProperty property, String value) {
-    if (property == null || value == null) {
-      throw new IllegalArgumentException("Property and value cannot be null");
-    }
-
-    switch (property) {
-      case NAME:
-        if (value.trim().isEmpty()) {
-          throw new IllegalArgumentException("Calendar name cannot be empty");
-        }
-        this.name = value.trim();
-        break;
-
-      case TIMEZONE:
-        try {
-          ZoneId newZone = ZoneId.of(value);
-          this.timezone = newZone;
-        } catch (Exception e) {
-          throw new IllegalArgumentException("Invalid timezone: " + value);
-        }
-        break;
-
-      default:
-        throw new IllegalArgumentException("Unknown property: " + property);
-    }
   }
 
   @Override
@@ -80,34 +37,105 @@ public class Calendar implements Icalendar {
     if (event == null) {
       throw new IllegalArgumentException("Event cannot be null");
     }
-
     if (hasConflict(event)) {
-      throw new IllegalArgumentException("Event conflicts with existing event");
+      throw new IllegalArgumentException(
+          "Event conflicts with existing event: same subject, start, and end time");
     }
-
     events.add(event);
+    sortEvents();
   }
 
   @Override
-  public boolean removeEvent(String name, ZonedDateTime startTime) {
-    if (name == null || startTime == null) {
-      return false;
+  public void addEvents(List<Ievent> eventsToAdd) {
+    if (eventsToAdd == null) {
+      throw new IllegalArgumentException("Events list cannot be null");
     }
+    for (Ievent event : eventsToAdd) {
+      if (hasConflict(event)) {
+        throw new IllegalArgumentException(
+            "Event conflicts with existing event: " + event.getSubject());
+      }
+    }
+    events.addAll(eventsToAdd);
+    sortEvents();
+  }
 
-    return events.removeIf(e ->
-        e.getName().equals(name) && e.getStartTime().equals(startTime));
+  /**
+   * Checks if an event conflicts with existing events.
+   * Two events conflict if they have the same subject, start, and end date/time.
+   */
+  private boolean hasConflict(Ievent newEvent) {
+    for (Ievent existing : events) {
+      if (existing.getSubject().equals(newEvent.getSubject())
+          && existing.getStartDateTime().equals(newEvent.getStartDateTime())
+          && Objects.equals(existing.getEndDateTime(), newEvent.getEndDateTime())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Sorts events by start date/time.
+   */
+  private void sortEvents() {
+    events.sort(Comparator.comparing(Ievent::getStartDateTime));
   }
 
   @Override
-  public Ievent findEvent(String name, ZonedDateTime startTime) {
-    if (name == null || startTime == null) {
-      return null;
-    }
-
+  public List<Ievent> findEvents(String subject, ZonedDateTime startDateTime,
+                                 ZonedDateTime endDateTime) {
     return events.stream()
-        .filter(e -> e.getName().equals(name) && e.getStartTime().equals(startTime))
-        .findFirst()
-        .orElse(null);
+        .filter(e -> subject == null || e.getSubject().equals(subject))
+        .filter(e -> startDateTime == null || e.getStartDateTime().equals(startDateTime))
+        .filter(e -> endDateTime == null
+            || Objects.equals(e.getEndDateTime(), endDateTime))
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<Ievent> getEventsOnDate(LocalDate date) {
+    return events.stream()
+        .filter(e -> {
+          LocalDate eventStart = e.getStartDateTime().toLocalDate();
+          LocalDate eventEnd = e.getEndDateTime() != null
+              ? e.getEndDateTime().toLocalDate() : eventStart;
+          return !date.isBefore(eventStart) && !date.isAfter(eventEnd);
+        })
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<Ievent> getEventsInRange(ZonedDateTime start, ZonedDateTime end) {
+    return events.stream()
+        .filter(e -> {
+          ZonedDateTime eventStart = e.getStartDateTime();
+          ZonedDateTime eventEnd = e.getEndDateTime() != null
+              ? e.getEndDateTime() : eventStart.plusHours(9);
+          return eventStart.isBefore(end) && eventEnd.isAfter(start);
+        })
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public boolean isBusy(ZonedDateTime dateTime) {
+    return events.stream()
+        .anyMatch(e -> {
+          ZonedDateTime eventStart = e.getStartDateTime();
+          ZonedDateTime eventEnd = e.getEndDateTime() != null
+              ? e.getEndDateTime() : eventStart.plusHours(9);
+          return !dateTime.isBefore(eventStart) && dateTime.isBefore(eventEnd);
+        });
+  }
+
+  @Override
+  public void removeEvent(Ievent event) {
+    events.remove(event);
+  }
+
+  @Override
+  public void removeEvents(List<Ievent> eventsToRemove) {
+    events.removeAll(eventsToRemove);
   }
 
   @Override
@@ -116,47 +144,25 @@ public class Calendar implements Icalendar {
   }
 
   @Override
-  public List<Ievent> getEventsOnDate(LocalDate date) {
-    if (date == null) {
-      return new ArrayList<>();
-    }
-
-    return events.stream()
-        .filter(e -> e.getStartTime().toLocalDate().equals(date))
-        .collect(Collectors.toList());
+  public String exportToCsv(String filePath) throws Exception {
+    return export(filePath, ExportFormat.CSV, ZoneId.of("America/New_York"));
   }
 
   @Override
-  public List<Ievent> getEventsInRange(LocalDate startDate, LocalDate endDate) {
-    if (startDate == null || endDate == null) {
-      return new ArrayList<>();
+  public String export(String filePath, ExportFormat format, ZoneId timezone) throws Exception {
+    IcalendarExporter exporter;
+
+    switch (format) {
+      case CSV:
+        exporter = new CsvExporter();
+        break;
+      case ICAL:
+        exporter = new IcalExporter();
+        break;
+      default:
+        throw new IllegalArgumentException("Unsupported export format: " + format);
     }
 
-    if (startDate.isAfter(endDate)) {
-      throw new IllegalArgumentException("Start date must be before or equal to end date");
-    }
-
-    return events.stream()
-        .filter(e -> {
-          LocalDate eventStart = e.getStartTime().toLocalDate();
-          LocalDate eventEnd = e.getEndTime().toLocalDate();
-          return !eventEnd.isBefore(startDate) && !eventStart.isAfter(endDate);
-        })
-        .collect(Collectors.toList());
-  }
-
-  @Override
-  public boolean hasConflict(Ievent event) {
-    if (event == null) {
-      return false;
-    }
-
-    return events.stream().anyMatch(e -> e.conflictsWith(event));
-  }
-
-  @Override
-  public String toString() {
-    return String.format("Calendar{name='%s', timezone=%s, events=%d}",
-        name, timezone, events.size());
+    return exporter.export(events, filePath, timezone);
   }
 }

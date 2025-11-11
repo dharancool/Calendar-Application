@@ -1,34 +1,69 @@
 package calendar.model;
 
-import calendar.model.EventProperty;
 import java.time.ZonedDateTime;
 
 /**
- * Represents an event in a calendar with properties like name, time, location, and status.
- * Events can be standalone or part of a recurring series.
+ * Interface representing a calendar event.
+ * An event has a subject, start date/time, and optionally an end date/time,
+ * description, location, and status.
  */
 public interface Ievent {
 
   /**
-   * Gets the name of the event.
+   * Gets the subject of the event.
    *
-   * @return the event name
+   * @return the event subject
    */
-  String getName();
+  String getSubject();
 
   /**
-   * Gets the start date and time of the event in its timezone.
+   * Sets the subject of the event.
    *
-   * @return the start date-time
+   * @param subject the new subject
    */
-  ZonedDateTime getStartTime();
+  void setSubject(String subject);
 
   /**
-   * Gets the end date and time of the event in its timezone.
+   * Gets the start date and time of the event.
    *
-   * @return the end date-time
+   * @return the start date/time
    */
-  ZonedDateTime getEndTime();
+  ZonedDateTime getStartDateTime();
+
+  /**
+   * Sets the start date and time of the event.
+   *
+   * @param startDateTime the new start date/time
+   */
+  void setStartDateTime(ZonedDateTime startDateTime);
+
+  /**
+   * Gets the end date and time of the event.
+   *
+   * @return the end date/time, or null if not set
+   */
+  ZonedDateTime getEndDateTime();
+
+  /**
+   * Sets the end date and time of the event.
+   *
+   * @param endDateTime the new end date/time
+   */
+  void setEndDateTime(ZonedDateTime endDateTime);
+
+  /**
+   * Gets the description of the event.
+   *
+   * @return the description, or null if not set
+   */
+  String getDescription();
+
+  /**
+   * Sets the description of the event.
+   *
+   * @param description the new description
+   */
+  void setDescription(String description);
 
   /**
    * Gets the location of the event.
@@ -38,6 +73,13 @@ public interface Ievent {
   String getLocation();
 
   /**
+   * Sets the location of the event.
+   *
+   * @param location the new location
+   */
+  void setLocation(String location);
+
+  /**
    * Gets the status of the event.
    *
    * @return the event status
@@ -45,41 +87,31 @@ public interface Ievent {
   EventStatus getStatus();
 
   /**
-   * Checks if this event is part of a recurring series.
+   * Sets the status of the event.
    *
-   * @return true if part of a series, false otherwise
+   * @param status the new status
    */
-  boolean isRecurring();
+  void setStatus(EventStatus status);
 
   /**
-   * Gets the series ID if this event is part of a recurring series.
+   * Checks if this is an all-day event (8am to 5pm).
+   *
+   * @return true if all-day event, false otherwise
+   */
+  boolean isAllDayEvent();
+
+  /**
+   * Gets the series ID if this event is part of a series.
    *
    * @return the series ID, or null if not part of a series
    */
   String getSeriesId();
 
   /**
-   * Modifies a property of the event.
+   * Sets the series ID for this event.
    *
-   * @param property the property to modify
-   * @param value    the new value
-   * @throws IllegalArgumentException if the property or value is invalid
+   * @param seriesId the series ID
    */
-  void modifyProperty(EventProperty property, String value);
+  void setSeriesId(String seriesId);
 
-  /**
-   * Checks if this event conflicts with another event (overlapping time).
-   *
-   * @param other the other event
-   * @return true if events conflict, false otherwise
-   */
-  boolean conflictsWith(Ievent other);
-
-  /**
-   * Creates a copy of this event with a new start time, preserving the duration.
-   *
-   * @param newStartTime the new start time
-   * @return a new event instance
-   */
-  Ievent copyToTime(ZonedDateTime newStartTime);
 }
