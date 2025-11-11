@@ -1,481 +1,414 @@
 package calendar.controller;
 
-import calendar.model.Event;
-import calendar.model.EventProperty;
-import calendar.model.EventSeries;
-import calendar.model.EventStatus;
-import calendar.model.Icalendar;
-import calendar.model.Ievent;
+import calendar.controller.commands.*;
+import calendar.model.*;
 import calendar.view.IcalendarView;
-import java.time.DayOfWeek;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * Controller for the calendar application.
- * Parses commands and delegates to the model and view.
+ * Implementation of IcalendarController using Command pattern.
+ * Parses user commands and delegates execution to command objects.
  */
 public class CalendarController implements IcalendarController {
-  private final Icalendar model;
+  private final IcalendarManager manager;
   private final IcalendarView view;
-  private final Map<String, EventSeries> seriesMap;
-  private int seriesCounter;
+  private Icalendar currentCalendar;
 
-  private static final ZoneId TIMEZONE = ZoneId.of("America/New_York");
-  private static final DateTimeFormatter DATE_FORMAT =
+  private static final DateTimeFormatter DATE_FORMATTER =
       DateTimeFormatter.ofPattern("yyyy-MM-dd");
-  private static final DateTimeFormatter DATETIME_FORMAT =
-      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm").withZone(TIMEZONE);
+  private static final DateTimeFormatter TIME_FORMATTER =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
   /**
-   * Constructor for calendarController.
+   * Creates a new calendar controller.
    *
-   * @param model model as input
-   * @param view  as input
+   * @param manager the calendar manager
+   * @param view the view
    */
-  public CalendarController(Icalendar model, IcalendarView view) {
-    this.model = model;
+  public CalendarController(IcalendarManager manager, IcalendarView view) {
+    if (manager == null || view == null) {
+      throw new IllegalArgumentException("Manager and view cannot be null");
+    }
+    this.manager = manager;
     this.view = view;
-    this.seriesMap = new HashMap<>();
-    this.seriesCounter = 0;
+    this.currentCalendar = null;
   }
 
   @Override
-  public void start() {
-    view.displayMessage("Calendar application started. Type 'exit' to quit.");
-
-    while (true) {
-      String command = view.getCommand();
-      if (command == null || command.trim().isEmpty()) {
-        continue;
-      }
-
-      if (command.trim().equalsIgnoreCase("exit")) {
-        view.displayMessage("Exiting calendar application.");
-        break;
-      }
-
-      processCommand(command);
-    }
+  public void run() throws IOException {
+    view.display();
   }
 
   @Override
-  public void processCommand(String command) {
+  public void processCommand(String commandLine) {
+    if (commandLine == null || commandLine.trim().isEmpty()) {
+      throw new IllegalArgumentException("Command cannot be empty");
+    }
+
+    String[] parts = commandLine.trim().split("\\s+");
+    String command = parts[0].toLowerCase();
+
     try {
-      String trimmed = command.trim();
-      if (trimmed.startsWith("create event")) {
-        handleCreateEvent(trimmed);
-      } else if (trimmed.startsWith("edit event ")) {
-        handleEditSingleEvent(trimmed);
-      } else if (trimmed.startsWith("edit events ")) {
-        handleEditEventsFrom(trimmed);
-      } else if (trimmed.startsWith("edit series ")) {
-        handleEditSeries(trimmed);
-      } else if (trimmed.startsWith("print events on ")) {
-        handlePrintEventsOnDate(trimmed);
-      } else if (trimmed.startsWith("print events from ")) {
-        handlePrintEventsInRange(trimmed);
-      } else if (trimmed.startsWith("export cal ")) {
-        handleExportCalendar(trimmed);
-      } else if (trimmed.startsWith("show status on ")) {
-        handleShowStatus(trimmed);
-      } else if (trimmed.equalsIgnoreCase("exit")) {
-      } else {
-        view.displayError("Invalid command: " + command);
-      }
+      IcalendarCommand cmd = parseCommand(parts);
+      cmd.execute();
     } catch (Exception e) {
-      view.displayError("Error processing command: " + e.getMessage());
+      view.displayError("Error: " + e.getMessage());
     }
   }
 
-  private void handleCreateEvent(String command) {
-    try {
-      if (command.contains(" on ")) {
-        handleCreateAllDayEvent(command);
-      } else if (command.contains(" repeats ")) {
-        handleCreateEventSeries(command);
-      } else {
-        handleCreateSingleEvent(command);
+  private IcalendarCommand parseCommand(String[] parts) {
+    String command = parts[0].toLowerCase();
+
+    switch (command) {
+      case "create":
+        return parseCreateCommand(parts);
+      case "edit":
+        return parseEditCommand(parts);
+      case "use":
+        return parseUseCommand(parts);
+      case "copy":
+        return parseCopyCommand(parts);
+      case "event":
+        return parseEventCommand(parts);
+      case "print":
+        return parsePrintCommand(parts);
+      case "export":
+        return parseExportCommand(parts);
+      case "help":
+        return new HelpCommand(view);
+      case "quit":
+      case "exit":
+        return new ExitCommand(view);
+      default:
+        throw new IllegalArgumentException("Unknown command: " + command);
+    }
+  }
+
+  private IcalendarCommand parseCreateCommand(String[] parts) {
+    if (parts.length < 2) {
+      throw new IllegalArgumentException("Usage: create calendar|event ...");
+    }
+
+    String type = parts[1].toLowerCase();
+    if ("calendar".equals(type)) {
+      return parseCreateCalendarCommand(parts);
+    } else if ("event".equals(type)) {
+      return parseCreateEventCommand(parts);
+    } else {
+      throw new IllegalArgumentException("Unknown create type: " + type);
+    }
+  }
+
+  private IcalendarCommand parseCreateCalendarCommand(String[] parts) {
+    // create calendar --name <name> --timezone <tz>
+    String name = null;
+    String timezoneStr = null;
+
+    for (int i = 2; i < parts.length; i++) {
+      if ("--name".equals(parts[i]) && i + 1 < parts.length) {
+        name = parts[++i];
+      } else if ("--timezone".equals(parts[i]) && i + 1 < parts.length) {
+        timezoneStr = parts[++i];
       }
+    }
+
+    if (name == null || timezoneStr == null) {
+      throw new IllegalArgumentException(
+          "Usage: create calendar --name <name> --timezone <area/location>");
+    }
+
+    try {
+      ZoneId timezone = ZoneId.of(timezoneStr);
+      return new CreateCalendarCommand(manager, view, name, timezone);
     } catch (Exception e) {
-      view.displayError("Failed to create event: " + e.getMessage());
+      throw new IllegalArgumentException("Invalid timezone: " + timezoneStr);
     }
   }
 
-  private void handleCreateSingleEvent(String command) {
-    Pattern pattern = Pattern.compile(
-        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to "
-            + "(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid create event syntax");
-    }
-    String subject = matcher.group(1).replace("\"", "").trim();
-    ZonedDateTime start = ZonedDateTime.parse(matcher.group(2), DATETIME_FORMAT);
-    ZonedDateTime end = ZonedDateTime.parse(matcher.group(3), DATETIME_FORMAT);
-    Event event = new Event(subject, start);
-    event.setEndDateTime(end);
-    model.addEvent(event);
-    view.displayMessage("Event created: " + subject);
-  }
+  private IcalendarCommand parseCreateEventCommand(String[] parts) {
+    // event --name <name> --start <time> --end <time> [--location <loc>] [--status <status>]
+    requireCurrentCalendar();
 
-  private void handleCreateAllDayEvent(String command) {
-    if (command.contains(" repeats ")) {
-      handleCreateAllDayEventSeries(command);
-      return;
-    }
-    Pattern pattern = Pattern.compile(
-        "create event (.+?) on (\\d{4}-\\d{2}-\\d{2})");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid create all-day event syntax");
-    }
-    String subject = matcher.group(1).replace("\"", "").trim();
-    LocalDate date = LocalDate.parse(matcher.group(2), DATE_FORMAT);
-    ZonedDateTime dateTime = date.atStartOfDay(TIMEZONE);
-    Event event = Event.createAllDayEvent(subject, dateTime);
-    model.addEvent(event);
-    view.displayMessage("All-day event created: " + subject);
-  }
+    String name = null;
+    String startStr = null;
+    String endStr = null;
+    String location = null;
+    EventStatus status = EventStatus.CONFIRMED;
 
-  private void handleCreateEventSeries(String command) {
-    Pattern forPattern = Pattern.compile(
-        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to "
-            + "(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) repeats ([MTWRFSU]+) for (\\d+) times");
-    Pattern untilPattern = Pattern.compile(
-        "create event (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to (\\d{4}-\\d{2}-\\d{2}"
-            + "T\\d{2}:\\d{2}) repeats ([MTWRFSU]+) until (\\d{4}-\\d{2}-\\d{2})");
-    Matcher forMatcher = forPattern.matcher(command);
-    Matcher untilMatcher = untilPattern.matcher(command);
-    if (forMatcher.matches()) {
-      String subject = forMatcher.group(1).replace("\"", "").trim();
-      ZonedDateTime start = ZonedDateTime.parse(forMatcher.group(2), DATETIME_FORMAT);
-      ZonedDateTime end = ZonedDateTime.parse(forMatcher.group(3), DATETIME_FORMAT);
-      String daysStr = forMatcher.group(4);
-      int occurrences = Integer.parseInt(forMatcher.group(5));
-      createEventSeries(subject, start, end, daysStr, occurrences, null);
-    } else if (untilMatcher.matches()) {
-      String subject = untilMatcher.group(1).replace("\"", "").trim();
-      ZonedDateTime start = ZonedDateTime.parse(untilMatcher.group(2), DATETIME_FORMAT);
-      ZonedDateTime end = ZonedDateTime.parse(untilMatcher.group(3), DATETIME_FORMAT);
-      String daysStr = untilMatcher.group(4);
-      LocalDate endDate = LocalDate.parse(untilMatcher.group(5), DATE_FORMAT);
-      createEventSeries(subject, start, end, daysStr, -1, endDate);
-    } else {
-      throw new IllegalArgumentException("Invalid create event series syntax");
-    }
-  }
-
-  private void handleCreateAllDayEventSeries(String command) {
-    Pattern forPattern = Pattern.compile(
-        "create event (.+?) on (\\d{4}-\\d{2}-\\d{2}) repeats ([MTWRFSU]+) for (\\d+) times");
-    Pattern untilPattern = Pattern.compile(
-        "create event (.+?) on (\\d{4}-\\d{2}-\\d{2}) repeats "
-            + "([MTWRFSU]+) until (\\d{4}-\\d{2}-\\d{2})");
-    Matcher forMatcher = forPattern.matcher(command);
-    Matcher untilMatcher = untilPattern.matcher(command);
-    if (forMatcher.matches()) {
-      String subject = forMatcher.group(1).replace("\"", "").trim();
-      LocalDate date = LocalDate.parse(forMatcher.group(2), DATE_FORMAT);
-      String daysStr = forMatcher.group(3);
-      int occurrences = Integer.parseInt(forMatcher.group(4));
-      ZonedDateTime start = date.atStartOfDay(TIMEZONE).withHour(8);
-      ZonedDateTime end = date.atStartOfDay(TIMEZONE).withHour(17);
-      createEventSeries(subject, start, end, daysStr, occurrences, null);
-    } else if (untilMatcher.matches()) {
-      String subject = untilMatcher.group(1).replace("\"", "").trim();
-      LocalDate date = LocalDate.parse(untilMatcher.group(2), DATE_FORMAT);
-      String daysStr = untilMatcher.group(3);
-      LocalDate endDate = LocalDate.parse(untilMatcher.group(4), DATE_FORMAT);
-      ZonedDateTime start = date.atStartOfDay(TIMEZONE).withHour(8);
-      ZonedDateTime end = date.atStartOfDay(TIMEZONE).withHour(17);
-      createEventSeries(subject, start, end, daysStr, -1, endDate);
-    } else {
-      throw new IllegalArgumentException("Invalid create all-day event series syntax");
-    }
-  }
-
-  private void createEventSeries(String subject, ZonedDateTime start, ZonedDateTime end,
-                                 String daysStr, int occurrences, LocalDate endDate) {
-    Set<DayOfWeek> repeatDays = parseDaysOfWeek(daysStr);
-    String seriesId = "series-" + (++seriesCounter);
-    EventSeries series = new EventSeries(seriesId, repeatDays);
-    List<Ievent> events = series.generateEvents(subject, start, end, occurrences, endDate);
-    model.addEvents(events);
-    seriesMap.put(seriesId, series);
-    view.displayMessage("Event series created: " + subject + " (" + events.size() + " events)");
-  }
-
-  private Set<DayOfWeek> parseDaysOfWeek(String daysStr) {
-    Set<DayOfWeek> days = new HashSet<>();
-    for (char c : daysStr.toCharArray()) {
-      switch (c) {
-        case 'M':
-          days.add(DayOfWeek.MONDAY);
-          break;
-        case 'T':
-          days.add(DayOfWeek.TUESDAY);
-          break;
-        case 'W':
-          days.add(DayOfWeek.WEDNESDAY);
-          break;
-        case 'R':
-          days.add(DayOfWeek.THURSDAY);
-          break;
-        case 'F':
-          days.add(DayOfWeek.FRIDAY);
-          break;
-        case 'S':
-          days.add(DayOfWeek.SATURDAY);
-          break;
-        case 'U':
-          days.add(DayOfWeek.SUNDAY);
-          break;
-        default:
-          throw new IllegalArgumentException("Invalid day code: " + c);
+    for (int i = 2; i < parts.length; i++) {
+      if ("--name".equals(parts[i]) && i + 1 < parts.length) {
+        name = parts[++i];
+      } else if ("--start".equals(parts[i]) && i + 1 < parts.length) {
+        startStr = parts[++i];
+      } else if ("--end".equals(parts[i]) && i + 1 < parts.length) {
+        endStr = parts[++i];
+      } else if ("--location".equals(parts[i]) && i + 1 < parts.length) {
+        location = parts[++i];
+      } else if ("--status".equals(parts[i]) && i + 1 < parts.length) {
+        try {
+          status = EventStatus.valueOf(parts[++i].toUpperCase());
+        } catch (IllegalArgumentException e) {
+          throw new IllegalArgumentException("Invalid status");
+        }
       }
     }
-    return days;
-  }
 
-  private void handleEditSingleEvent(String command) {
-    Pattern pattern = Pattern.compile(
-        "edit event (\\w+) (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})(?: "
-            + "to (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}))? with (.+)");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid edit event syntax");
+    if (name == null || startStr == null || endStr == null) {
+      throw new IllegalArgumentException(
+          "Usage: create event --name <name> --start <time> --end <time>");
     }
-    String propertyStr = matcher.group(1);
-    String subject = matcher.group(2).replace("\"", "").trim();
-    ZonedDateTime start = ZonedDateTime.parse(matcher.group(3), DATETIME_FORMAT);
-    String endStr = matcher.group(4);
-    ZonedDateTime end = endStr != null ? ZonedDateTime.parse(endStr, DATETIME_FORMAT) : null;
-    String newValue = matcher.group(5).replace("\"", "").trim();
-    List<Ievent> matches = model.findEvents(subject, start, end);
-    if (matches.isEmpty()) {
-      view.displayError("No event found matching the criteria");
-      return;
-    }
-    if (matches.size() > 1) {
-      view.displayError("Multiple events found. Please be more specific.");
-      return;
-    }
-    Ievent event = matches.get(0);
-    applyPropertyChange(event, propertyStr, newValue);
-    view.displayMessage("Event updated successfully");
-  }
 
-  private void handleEditEventsFrom(String command) {
-    Pattern pattern = Pattern.compile(
-        "edit events (\\w+) (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) with (.+)");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid edit events syntax");
-    }
-    String propertyStr = matcher.group(1);
-    String subject = matcher.group(2).replace("\"", "").trim();
-    ZonedDateTime start = ZonedDateTime.parse(matcher.group(3), DATETIME_FORMAT);
-    String newValue = matcher.group(4).replace("\"", "").trim();
-    List<Ievent> matches = model.findEvents(subject, start, null);
-    if (matches.isEmpty()) {
-      view.displayError("No event found matching the criteria");
-      return;
-    }
-    Ievent targetEvent = matches.get(0);
-    String seriesId = targetEvent.getSeriesId();
-    if (seriesId == null) {
-      applyPropertyChange(targetEvent, propertyStr, newValue);
-      view.displayMessage("Event updated successfully");
-      return;
-    }
-    List<Ievent> allEvents = model.getAllEvents();
-    List<Ievent> toEdit = new ArrayList<>();
-    for (Ievent event : allEvents) {
-      if (seriesId.equals(event.getSeriesId())
-          && !event.getStartDateTime().isBefore(start)) {
-        toEdit.add(event);
-      }
-    }
-    if (propertyStr.equalsIgnoreCase("start")) {
-      handleSeriesSplit(toEdit, propertyStr, newValue);
-    } else {
-      for (Ievent event : toEdit) {
-        applyPropertyChange(event, propertyStr, newValue);
-      }
-    }
-    view.displayMessage("Updated " + toEdit.size() + " event(s)");
-  }
-
-  private void handleEditSeries(String command) {
-    Pattern pattern = Pattern.compile(
-        "edit series (\\w+) (.+?) from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) with (.+)");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid edit series syntax");
-    }
-    String propertyStr = matcher.group(1);
-    String subject = matcher.group(2).replace("\"", "").trim();
-    ZonedDateTime start = ZonedDateTime.parse(matcher.group(3), DATETIME_FORMAT);
-    String newValue = matcher.group(4).replace("\"", "").trim();
-    List<Ievent> matches = model.findEvents(subject, start, null);
-    if (matches.isEmpty()) {
-      view.displayError("No event found matching the criteria");
-      return;
-    }
-    Ievent targetEvent = matches.get(0);
-    String seriesId = targetEvent.getSeriesId();
-    if (seriesId == null) {
-      applyPropertyChange(targetEvent, propertyStr, newValue);
-      view.displayMessage("Event updated successfully");
-      return;
-    }
-    List<Ievent> allEvents = model.getAllEvents();
-    List<Ievent> toEdit = new ArrayList<>();
-    for (Ievent event : allEvents) {
-      if (seriesId.equals(event.getSeriesId())) {
-        toEdit.add(event);
-      }
-    }
-    if (propertyStr.equalsIgnoreCase("start")) {
-      handleSeriesSplit(toEdit, propertyStr, newValue);
-    } else {
-      for (Ievent event : toEdit) {
-        applyPropertyChange(event, propertyStr, newValue);
-      }
-    }
-    view.displayMessage("Updated " + toEdit.size() + " event(s) in series");
-  }
-
-  private void handleSeriesSplit(List<Ievent> events, String property, String newValue) {
-    String newSeriesId = "series-" + (++seriesCounter);
-    for (Ievent event : events) {
-      applyPropertyChange(event, property, newValue);
-      event.setSeriesId(newSeriesId);
-    }
-  }
-
-  private void applyPropertyChange(Ievent event, String propertyStr, String newValue) {
     try {
-      EventProperty property = EventProperty.valueOf(propertyStr.toUpperCase());
-      switch (property) {
-        case SUBJECT:
-          event.setSubject(newValue);
-          break;
-        case START:
-          ZonedDateTime newStart = ZonedDateTime.parse(newValue, DATETIME_FORMAT);
-          event.setStartDateTime(newStart);
-          break;
-        case END:
-          ZonedDateTime newEnd = ZonedDateTime.parse(newValue, DATETIME_FORMAT);
-          event.setEndDateTime(newEnd);
-          break;
-        case DESCRIPTION:
-          event.setDescription(newValue);
-          break;
-        case LOCATION:
-          event.setLocation(newValue);
-          break;
-        case STATUS:
-          EventStatus status = newValue.equalsIgnoreCase("private")
-              ? EventStatus.PRIVATE : EventStatus.PUBLIC;
-          event.setStatus(status);
-          break;
-        default:
-          throw new IllegalArgumentException("Invalid property " + propertyStr);
+      ZonedDateTime start = ZonedDateTime.parse(startStr,
+          TIME_FORMATTER.withZone(currentCalendar.getTimezone()));
+      ZonedDateTime end = ZonedDateTime.parse(endStr,
+          TIME_FORMATTER.withZone(currentCalendar.getTimezone()));
+
+      return new CreateEventCommand(currentCalendar, view, name, start, end, location, status);
+    } catch (DateTimeParseException e) {
+      throw new IllegalArgumentException("Invalid date-time format");
+    }
+  }
+
+  private IcalendarCommand parseEditCommand(String[] parts) {
+    if (parts.length < 2) {
+      throw new IllegalArgumentException("Usage: edit calendar|event ...");
+    }
+
+    String type = parts[1].toLowerCase();
+    if ("calendar".equals(type)) {
+      return parseEditCalendarCommand(parts);
+    } else if ("event".equals(type)) {
+      return parseEditEventCommand(parts);
+    } else {
+      throw new IllegalArgumentException("Unknown edit type: " + type);
+    }
+  }
+
+  private IcalendarCommand parseEditCalendarCommand(String[] parts) {
+    // edit calendar --name <name> --property <prop> <value>
+    String name = null;
+    String propertyStr = null;
+    String value = null;
+
+    for (int i = 2; i < parts.length; i++) {
+      if ("--name".equals(parts[i]) && i + 1 < parts.length) {
+        name = parts[++i];
+      } else if ("--property".equals(parts[i]) && i + 2 < parts.length) {
+        propertyStr = parts[++i];
+        value = parts[++i];
       }
+    }
+
+    if (name == null || propertyStr == null || value == null) {
+      throw new IllegalArgumentException(
+          "Usage: edit calendar --name <name> --property <property> <value>");
+    }
+
+    try {
+      CalendarProperty property = CalendarProperty.valueOf(propertyStr.toUpperCase());
+      return new EditCalendarCommand(manager, view, name, property, value);
     } catch (IllegalArgumentException e) {
       throw new IllegalArgumentException("Invalid property: " + propertyStr);
-    } catch (DateTimeParseException e) {
-      throw new IllegalArgumentException("Invalid date/time format: " + newValue);
     }
   }
 
-  private void handlePrintEventsOnDate(String command) {
-    Pattern pattern = Pattern.compile("print events on (\\d{4}-\\d{2}-\\d{2})");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid print events on date syntax");
+  private IcalendarCommand parseEditEventCommand(String[] parts) {
+    requireCurrentCalendar();
+    throw new IllegalArgumentException("Edit event not yet implemented");
+  }
+
+  private IcalendarCommand parseUseCommand(String[] parts) {
+    // use calendar --name <name>
+    String name = null;
+
+    for (int i = 1; i < parts.length; i++) {
+      if ("calendar".equals(parts[i].toLowerCase()) && i + 2 < parts.length
+          && "--name".equals(parts[i + 1])) {
+        name = parts[i + 2];
+        break;
+      }
     }
-    LocalDate date = LocalDate.parse(matcher.group(1), DATE_FORMAT);
-    List<Ievent> events = model.getEventsOnDate(date);
-    if (events.isEmpty()) {
-      view.displayMessage("No events on " + date);
-      return;
+
+    if (name == null) {
+      throw new IllegalArgumentException("Usage: use calendar --name <name>");
     }
-    view.displayMessage("Events on " + date + ":");
-    for (Ievent event : events) {
-      String location = event.getLocation() != null ? " at " + event.getLocation() : "";
-      view.displayMessage("  • " + event.getSubject() + " from "
-          + event.getStartDateTime().toLocalTime() + " to "
-          + (event.getEndDateTime() != null ? event.getEndDateTime().toLocalTime() : "N/A")
-          + location);
+
+    return new UseCalendarCommand(manager, view, name, this);
+  }
+
+  private IcalendarCommand parseCopyCommand(String[] parts) {
+    requireCurrentCalendar();
+    // Simplified: copy event <name> on <datetime> --target <cal> to <datetime>
+    throw new IllegalArgumentException("Copy command not yet fully implemented");
+  }
+
+  private IcalendarCommand parseEventCommand(String[] parts) {
+    // This handles: event --name ...
+    return parseCreateEventCommand(parts);
+  }
+
+  private IcalendarCommand parsePrintCommand(String[] parts) {
+    requireCurrentCalendar();
+    return new PrintEventsCommand(currentCalendar, view);
+  }
+
+  private IcalendarCommand parseExportCommand(String[] parts) {
+    requireCurrentCalendar();
+
+    if (parts.length < 3) {
+      throw new IllegalArgumentException("Usage: export <calendar> <filename>");
+    }
+
+    String filename = parts[parts.length - 1];
+    return new ExportCommand(currentCalendar, view, filename);
+  }
+
+  private void requireCurrentCalendar() {
+    if (currentCalendar == null) {
+      throw new IllegalArgumentException("No calendar in use. Use 'use calendar --name <name>' first");
     }
   }
 
-  private void handlePrintEventsInRange(String command) {
-    Pattern pattern = Pattern.compile(
-        "print events from (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}) to "
-            + "(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid print events in range syntax");
+  /**
+   * Sets the current calendar context.
+   */
+  public void setCurrentCalendar(Icalendar calendar) {
+    this.currentCalendar = calendar;
+  }
+
+  /**
+   * Command to use/set the current calendar context.
+   */
+  private static class UseCalendarCommand implements IcalendarCommand {
+    private final IcalendarManager manager;
+    private final IcalendarView view;
+    private final String calendarName;
+    private final CalendarController controller;
+
+    UseCalendarCommand(IcalendarManager manager, IcalendarView view,
+                       String calendarName, CalendarController controller) {
+      this.manager = manager;
+      this.view = view;
+      this.calendarName = calendarName;
+      this.controller = controller;
     }
-    ZonedDateTime start = ZonedDateTime.parse(matcher.group(1), DATETIME_FORMAT);
-    ZonedDateTime end = ZonedDateTime.parse(matcher.group(2), DATETIME_FORMAT);
-    List<Ievent> events = model.getEventsInRange(start, end);
-    if (events.isEmpty()) {
-      view.displayMessage("No events in the specified range");
-      return;
+
+    @Override
+    public void execute() {
+      Icalendar calendar = manager.getCalendar(calendarName);
+      if (calendar == null) {
+        throw new IllegalArgumentException("Calendar '" + calendarName + "' not found");
+      }
+      controller.setCurrentCalendar(calendar);
+      view.displayMessage("Now using calendar: " + calendarName);
     }
-    view.displayMessage("Events from " + start + " to " + end + ":");
-    for (Ievent event : events) {
-      String location = event.getLocation() != null ? " at " + event.getLocation() : "";
-      view.displayMessage("  • " + event.getSubject()
-          + " starting on " + event.getStartDateTime().toLocalDate()
-          + " at " + event.getStartDateTime().toLocalTime()
-          + ", ending on " + (event.getEndDateTime() != null
-          ? event.getEndDateTime().toLocalDate() : "N/A")
-          + " at " + (event.getEndDateTime() != null
-          ? event.getEndDateTime().toLocalTime() : "N/A")
-          + location);
+
+    @Override
+    public String getDescription() {
+      return "Use calendar: " + calendarName;
     }
   }
 
-  private void handleExportCalendar(String command) {
-    Pattern pattern = Pattern.compile("export cal (.+)");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid export syntax");
+  /**
+   * Command to print events.
+   */
+  private static class PrintEventsCommand implements IcalendarCommand {
+    private final Icalendar calendar;
+    private final IcalendarView view;
+
+    PrintEventsCommand(Icalendar calendar, IcalendarView view) {
+      this.calendar = calendar;
+      this.view = view;
     }
-    String filename = matcher.group(1).trim();
-    try {
-      String absolutePath = model.exportToCsv(filename);
-      view.displayMessage("Calendar exported to: " + absolutePath);
-    } catch (Exception e) {
-      view.displayError("Failed to export calendar: " + e.getMessage());
+
+    @Override
+    public void execute() {
+      List<Ievent> events = calendar.getAllEvents();
+      if (events.isEmpty()) {
+        view.displayMessage("No events in calendar");
+      } else {
+        view.displayEvents(events);
+      }
+    }
+
+    @Override
+    public String getDescription() {
+      return "Print events";
     }
   }
 
-  private void handleShowStatus(String command) {
-    Pattern pattern = Pattern.compile("show status on (\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2})");
-    Matcher matcher = pattern.matcher(command);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException("Invalid show status syntax");
+  /**
+   * Command to export calendar.
+   */
+  private static class ExportCommand implements IcalendarCommand {
+    private final Icalendar calendar;
+    private final IcalendarView view;
+    private final String filename;
+
+    ExportCommand(Icalendar calendar, IcalendarView view, String filename) {
+      this.calendar = calendar;
+      this.view = view;
+      this.filename = filename;
     }
-    ZonedDateTime dateTime = ZonedDateTime.parse(matcher.group(1), DATETIME_FORMAT);
-    boolean busy = model.isBusy(dateTime);
-    view.displayMessage(busy ? "busy" : "available");
+
+    @Override
+    public void execute() {
+      view.displayMessage("Export to " + filename + " (not yet implemented)");
+    }
+
+    @Override
+    public String getDescription() {
+      return "Export calendar to " + filename;
+    }
+  }
+
+  /**
+   * Command to display help.
+   */
+  private static class HelpCommand implements IcalendarCommand {
+    private final IcalendarView view;
+
+    HelpCommand(IcalendarView view) {
+      this.view = view;
+    }
+
+    @Override
+    public void execute() {
+      view.displayHelp();
+    }
+
+    @Override
+    public String getDescription() {
+      return "Display help";
+    }
+  }
+
+  /**
+   * Command to exit the application.
+   */
+  private static class ExitCommand implements IcalendarCommand {
+    private final IcalendarView view;
+
+    ExitCommand(IcalendarView view) {
+      this.view = view;
+    }
+
+    @Override
+    public void execute() {
+      view.displayMessage("Goodbye!");
+      System.exit(0);
+    }
+
+    @Override
+    public String getDescription() {
+      return "Exit application";
+    }
   }
 }

@@ -1,85 +1,111 @@
 import calendar.controller.CalendarController;
 import calendar.controller.IcalendarController;
-import calendar.model.Calendar;
-import calendar.model.Icalendar;
+import calendar.model.CalendarManager;
+import calendar.model.IcalendarManager;
 import calendar.view.HeadlessView;
 import calendar.view.IcalendarView;
 import calendar.view.InteractiveView;
-import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 /**
- * Main entry point for the Calendar application.
+ * Main entry point for the calendar application.
  * Supports both interactive and headless modes.
+ * <p>
+ * Usage:
+ * java -jar calendar.jar                    (interactive mode)
+ * java -jar calendar.jar --mode interactive (interactive mode)
+ * java -jar calendar.jar --mode headless [file] (headless mode with optional file)
  */
 public class CalendarRunner {
 
   /**
-   * main method.
+   * Main method to start the application.
    *
-   * @param args arguments
+   * @param args command line arguments
    */
   public static void main(String[] args) {
-    int exitCode = run(args);
-    System.exit(exitCode);
+    try {
+      int exitCode = run(args, System.in, System.out);
+      if (exitCode != 0) {
+        System.exit(exitCode);
+      }
+    } catch (Exception e) {
+      System.err.println("Fatal error: " + e.getMessage());
+      System.exit(1);
+    }
   }
 
   /**
-   * Core logic for running the Calendar app.
-   * Returns exit code instead of calling System.exit().
+   * Runs the application with given arguments and streams.
    *
    * @param args command line arguments
-   * @return 0 if success, 1 if error
+   * @param in   input stream
+   * @param out  output stream
+   * @return exit code (0 for success)
    */
-  public static int run(String[] args) {
-    if (args.length < 2) {
-      printUsage();
-      return 1;
-    }
-    String modeFlag = args[0];
-    String mode = args[1];
-    if (!modeFlag.equalsIgnoreCase("--mode")) {
-      System.err.println("First argument must be '--mode'");
-      return 1;
-    }
+  public static int run(String[] args, java.io.InputStream in, java.io.PrintStream out) {
     try {
-      Icalendar model = new Calendar();
+      // Parse mode
+      String mode = "interactive";
+      String filename = null;
+
+      for (int i = 0; i < args.length; i++) {
+        if ("--mode".equals(args[i]) && i + 1 < args.length) {
+          mode = args[++i];
+        } else if (i == args.length - 1 && args[i].endsWith(".txt")) {
+          filename = args[i];
+          mode = "headless";
+        }
+      }
+
+      // Create model and controller
+      IcalendarManager manager = new CalendarManager();
+      IcalendarController controller = new CalendarController(manager, null);
+
+      // Create appropriate view
       IcalendarView view;
-      switch (mode.toLowerCase()) {
-        case "interactive":
-          view = new InteractiveView();
-          break;
-        case "headless":
-          if (args.length < 3) {
-            System.err.println("Headless mode requires a command file");
+      if ("headless".equalsIgnoreCase(mode)) {
+        java.io.InputStream input = in;
+        if (filename != null) {
+          try {
+            input = new FileInputStream(filename);
+          } catch (FileNotFoundException e) {
+            out.println("Error: File not found: " + filename);
             return 1;
           }
-          String commandFile = args[2];
-          File file = new File(commandFile);
-          if (!file.exists() || !file.isFile()) {
-            throw new RuntimeException("Command file does not exist: " + commandFile);
-          }
-          view = new HeadlessView(commandFile);
-          break;
-        default:
-          System.err.println("Invalid mode: " + mode);
-          System.err.println("Mode must be 'interactive' or 'headless'");
-          return 1;
+        }
+        view = new HeadlessView(controller, input, out);
+      } else if ("interactive".equalsIgnoreCase(mode)) {
+        view = new InteractiveView(controller, in, out);
+      } else {
+        out.println("Error: Invalid mode. Use 'interactive' or 'headless'");
+        out.println("Usage: java -jar calendar.jar --mode <interactive|headless> [file]");
+        return 1;
       }
-      IcalendarController controller = new CalendarController(model, view);
-      controller.start();
+
+      // Update controller with view
+      controller = new CalendarController(manager, view);
+
+      // Update view with new controller
+      if (view instanceof InteractiveView) {
+        view = new InteractiveView(controller, in, out);
+      } else if (view instanceof HeadlessView) {
+        java.io.InputStream input = in;
+        if (filename != null) {
+          input = new FileInputStream(filename);
+        }
+        view = new HeadlessView(controller, input, out);
+      }
+
+      // Run
+      controller.run();
+
       return 0;
-    } catch (Exception e) {
-      System.err.println("Error starting application: " + e.getMessage());
-      e.printStackTrace();
+    } catch (IOException e) {
+      out.println("I/O Error: " + e.getMessage());
       return 1;
     }
   }
-
-
-  private static void printUsage() {
-    System.err.println("Usage: java -jar calendar.jar --mode <interactive|headless> [file]");
-    System.err.println("  Interactive mode: --mode interactive");
-    System.err.println("  Headless mode: --mode headless <commands-file>");
-  }
-
 }
