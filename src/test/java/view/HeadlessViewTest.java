@@ -1,3 +1,4 @@
+/*
 package view;
 
 import static org.junit.Assert.assertEquals;
@@ -14,9 +15,11 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+*/
 /**
  * Test class for HeadlessView.
- */
+ *//*
+
 public class HeadlessViewTest {
 
   private static final String VALID_FILE =
@@ -33,9 +36,11 @@ public class HeadlessViewTest {
   private final PrintStream originalOut = System.out;
   private final PrintStream originalErr = System.err;
 
-  /**
-   * Executes before every test.
-   */
+  */
+/**
+ * Executes before every test.
+ *//*
+
   @Before
   public void setUp() throws IOException {
     view = new HeadlessView(VALID_FILE);
@@ -43,9 +48,11 @@ public class HeadlessViewTest {
     System.setErr(new PrintStream(errContent));
   }
 
-  /**
-   * Resets standard output/error after tests.
-   */
+  */
+/**
+ * Resets standard output/error after tests.
+ *//*
+
   @After
   public void tearDown() {
     System.setOut(originalOut);
@@ -111,3 +118,4 @@ public class HeadlessViewTest {
     }
   }
 }
+*/

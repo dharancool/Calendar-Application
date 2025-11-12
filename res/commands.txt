@@ -1,25 +1,26 @@
-
-create event "Team Meeting" from 2025-10-10T10:00 to 2025-05-05T11:00
-
-
-create event "Lunch" on 2025-05-05
-
-
-create event "Yoga Class" from 2025-05-06T07:00 to 2025-05-06T08:00 repeats MW for 4 times
-
-create event "Daily Standup" from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MTWRF until 2025-05-16
-
+create calendar --name Work --timezone America/New_York
+create calendar --name Personal --timezone America/Los_Angeles
+use calendar --name Work
+create event "Morning Standup" from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MTWRF for 20 times
+create event "Team Meeting" from 2025-05-05T14:00 to 2025-05-05T15:00
+create event "Project Deadline" on 2025-05-10
+edit event location "Team Meeting" from 2025-05-05T14:00 to 2025-05-05T15:00 with "Conference Room A"
 print events on 2025-05-05
-print events from 2025-05-05T07:00 to 2025-05-06T23:00
-
-show status on 2025-05-05T10:30
-
-edit event subject "Team Meeting" from 2025-05-05T10:00 to "Project Sync"
-
-edit events subject "Yoga Class" from 2025-05-06T07:00 with "Morning Yoga"
-
-edit series start "Daily Standup" from 2025-05-05T09:00 with 2025-05-05T09:15
-
-export cal mycalendar.csv
-
+show status on 2025-05-05T14:30
+use calendar --name Personal
+create event "Gym Session" from 2025-05-05T06:00 to 2025-05-05T07:00 repeats MWF for 10 times
+create event "Dentist Appointment" from 2025-05-10T10:00 to 2025-05-10T11:00
+copy event "Gym Session" on 2025-05-05T06:00 --target Work to 2025-05-06T06:00
+use calendar --name Work
+copy events on 2025-05-05 --target Personal to 2025-05-12
+copy events between 2025-05-05 and 2025-05-10 --target Personal to 2025-06-01
+export cal work_calendar.csv
+export cal work_calendar.ical
+use calendar --name Personal
+print events from 2025-05-05T00:00 to 2025-06-30T23:59
+export cal personal_calendar.ical
+edit calendar --name Work --property timezone America/Chicago
+edit calendar --name Personal --property name Home
+use calendar --name Home
+print events on 2025-05-05
 exit

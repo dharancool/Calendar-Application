@@ -1,15 +1,7 @@
-create calendar
-create calendar --name
-create calendar --name Test
-
-create calendar --name Test --timezone InvalidZone
-
-create calendar --name Work --timezone America/New_York
-create calendar --name Work --timezone Europe/Paris
-
-create event --name "Test" --start 2025-01-15T10:00 --end 2025-01-15T11:00
-
-use calendar --name Work
-create event --name "Test" --start 2025/01/15 --end 2025/01/15
-
-edit calendar --name Work --property invalid value
+create calendar --name TestCal --timezone America/New_York
+use calendar --name TestCal
+create event "Valid Event" from 2025-05-05T10:00 to 2025-05-05T11:00
+create invalid event without proper format
+create event "Another Valid" on 2025-05-06
+print events on 2025-05-05
+exit

@@ -1,18 +1,17 @@
 package calendar.view;
 
-import calendar.model.Ievent;
-import java.util.List;
-
 /**
- * View interface for the calendar application.
- * Handles all user interaction and display.
+ * Interface for the calendar view.
+ * Handles input and output for the application.
  */
 public interface IcalendarView {
 
   /**
-   * Displays the view (starts interaction loop for interactive view).
+   * Gets a command from the user.
+   *
+   * @return the command string
    */
-  void display();
+  String getCommand();
 
   /**
    * Displays a message to the user.
@@ -22,21 +21,9 @@ public interface IcalendarView {
   void displayMessage(String message);
 
   /**
-   * Displays an error message.
+   * Displays an error message to the user.
    *
-   * @param error the error message
+   * @param error the error message to display
    */
   void displayError(String error);
-
-  /**
-   * Displays a list of events.
-   *
-   * @param events the events to display
-   */
-  void displayEvents(List<Ievent> events);
-
-  /**
-   * Displays help information.
-   */
-  void displayHelp();
 }
