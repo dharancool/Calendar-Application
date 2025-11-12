@@ -43,7 +43,7 @@ public class CalendarManager implements IcalendarManager {
       throw new IllegalArgumentException("Calendar with name '" + name + "' already exists");
     }
 
-    Icalendar calendar = new Calendar();
+    Icalendar calendar = new Calendar(name, timezone.getId());
     calendars.put(name, calendar);
     calendarTimezones.put(name, timezone);
   }

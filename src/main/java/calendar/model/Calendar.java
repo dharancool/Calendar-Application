@@ -24,12 +24,86 @@ import java.util.stream.Collectors;
  */
 public class Calendar implements Icalendar {
   private final List<Ievent> events;
+  private String name;
+  private ZoneId timezone;
 
   /**
-   * Creates a new empty calendar.
+   * Creates a new empty calendar with default name and timezone.
    */
   public Calendar() {
     this.events = new ArrayList<>();
+    this.name = "Default Calendar";
+    this.timezone = ZoneId.of("America/New_York");
+  }
+
+  /**
+   * Creates a new empty calendar with the specified timezone.
+   *
+   * @param timezone the IANA timezone string (e.g., "America/Los_Angeles")
+   */
+  public Calendar(String timezone) {
+    this.events = new ArrayList<>();
+    this.name = "Default Calendar";
+    this.timezone = ZoneId.of(timezone);
+  }
+
+  /**
+   * Creates a new empty calendar with the specified name and timezone.
+   *
+   * @param name the name of the calendar
+   * @param timezone the IANA timezone string (e.g., "America/New_York")
+   */
+  public Calendar(String name, String timezone) {
+    this.events = new ArrayList<>();
+    if (name == null || name.trim().isEmpty()) {
+      throw new IllegalArgumentException("Calendar name cannot be null or empty");
+    }
+    this.name = name;
+    this.timezone = ZoneId.of(timezone);
+  }
+
+  /**
+   * Gets the name of this calendar.
+   *
+   * @return the calendar name
+   */
+  public String getName() {
+    return this.name;
+  }
+
+  /**
+   * Sets the name of this calendar.
+   *
+   * @param name the new name for the calendar
+   * @throws IllegalArgumentException if name is null or empty
+   */
+  public void setName(String name) {
+    if (name == null || name.trim().isEmpty()) {
+      throw new IllegalArgumentException("Calendar name cannot be null or empty");
+    }
+    this.name = name;
+  }
+
+  /**
+   * Gets the timezone of this calendar.
+   *
+   * @return the calendar's timezone
+   */
+  public ZoneId getTimezone() {
+    return this.timezone;
+  }
+
+  /**
+   * Sets the timezone of this calendar.
+   *
+   * @param timezone the new timezone for the calendar
+   * @throws IllegalArgumentException if timezone is null
+   */
+  public void setTimezone(ZoneId timezone) {
+    if (timezone == null) {
+      throw new IllegalArgumentException("Timezone cannot be null");
+    }
+    this.timezone = timezone;
   }
 
   @Override
@@ -145,7 +219,36 @@ public class Calendar implements Icalendar {
 
   @Override
   public String exportToCsv(String filePath) throws Exception {
-    return export(filePath, ExportFormat.CSV, ZoneId.of("America/New_York"));
+    return export(filePath, ExportFormat.CSV, this.timezone);
+  }
+
+  /**
+   * Exports all events in this calendar to an iCal file.
+   *
+   * @param filePath the path where the iCal file should be saved
+   * @return the absolute path of the exported file
+   * @throws Exception if export fails
+   */
+  public String exportToIcal(String filePath) throws Exception {
+    return export(filePath, ExportFormat.ICAL, this.timezone);
+  }
+
+  /**
+   * Exports all events in this calendar to a file.
+   * The format is automatically detected from the file extension.
+   *
+   * @param filePath the path where the file should be saved
+   * @return the absolute path of the exported file
+   * @throws Exception if export fails
+   */
+  public String export(String filePath) throws Exception {
+    ExportFormat format;
+    if (filePath.endsWith(".ics") || filePath.endsWith(".ical")) {
+      format = ExportFormat.ICAL;
+    } else {
+      format = ExportFormat.CSV;
+    }
+    return export(filePath, format, this.timezone);
   }
 
   @Override

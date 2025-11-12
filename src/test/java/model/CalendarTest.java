@@ -8,6 +8,7 @@
 //import calendar.model.Calendar;
 //import calendar.model.Event;
 //import calendar.model.EventStatus;
+//import calendar.model.ExportFormat;
 //import calendar.model.Icalendar;
 //import calendar.model.Ievent;
 //import java.io.File;
@@ -747,22 +748,22 @@
 //    new File(exportedPath).delete();
 //  }
 //
-//  @Test
-//  public void testGetTimezone() {
-//    calendar = new Calendar("America/Los_Angeles");
-//    assertEquals(ZoneId.of("America/Los_Angeles"), calendar.getTimezone());
-//  }
-//
-//  @Test
-//  public void testGetTimezoneDefault() {
-//    assertEquals(ZoneId.of("America/New_York"), calendar.getTimezone());
-//  }
-//
-//  @Test
-//  public void testSetTimezone() {
-//    calendar.setTimezone(ZoneId.of("Europe/London"));
-//    assertEquals(ZoneId.of("Europe/London"), calendar.getTimezone());
-//  }
+////  @Test
+////  public void testGetTimezone() {
+////    calendar = new Calendar("America/Los_Angeles");
+////    assertEquals(ZoneId.of("America/Los_Angeles"), calendar.getTimezone());
+////  }
+////
+////  @Test
+////  public void testGetTimezoneDefault() {
+////    assertEquals(ZoneId.of("America/New_York"), calendar.getTimezone());
+////  }
+////
+////  @Test
+////  public void testSetTimezone() {
+////    calendar.setTimezone(ZoneId.of("Europe/London"));
+////    assertEquals(ZoneId.of("Europe/London"), calendar.getTimezone());
+////  }
 //
 //  @Test
 //  public void testExportToIcal() throws Exception {
@@ -775,8 +776,15 @@
 //    java.nio.file.Path tempFile = java.nio.file.Files.createTempFile("calendar", ".ics");
 //    tempFile.toFile().deleteOnExit();
 //
-//    String path = calendar.exportToIcal(tempFile.toString());
+//
+//    String path = calendar.export(
+//        tempFile.toString(),
+//        ExportFormat.ICAL,
+//        TIMEZONE
+//    );
+//
 //    assertTrue(java.nio.file.Files.exists(java.nio.file.Paths.get(path)));
+//
 //    String content = java.nio.file.Files.readString(java.nio.file.Paths.get(path));
 //    assertTrue(content.contains("BEGIN:VCALENDAR"));
 //    assertTrue(content.contains("BEGIN:VEVENT"));
@@ -785,28 +793,36 @@
 //    assertTrue(content.contains("END:VCALENDAR"));
 //  }
 //
-//  @Test
-//  public void testGetName() {
-//    calendar = new Calendar("TestCalendar", "America/New_York");
-//    assertEquals("TestCalendar", calendar.getName());
-//  }
+////
+////  @Test
+////  public void testGetName() {
+////    calendar = new Calendar("TestCalendar", "America/New_York");
+////    assertEquals("TestCalendar", calendar.getName());
+////  }
+////
+////  @Test
+////  public void testSetName() {
+////    calendar = new Calendar("OldName", "America/New_York");
+////    calendar.setName("NewName");
+////    assertEquals("NewName", calendar.getName());
+////  }
+////
+////  @Test
+////  public void testSetNameNull() {
+////    calendar = new Calendar("TestCal", "America/New_York");
+////    assertThrows(IllegalArgumentException.class, () -> calendar.setName(null));
+////  }
+////
+////  @Test
+////  public void testSetNameEmpty() {
+////    calendar = new Calendar("TestCal", "America/New_York");
+////    assertThrows(IllegalArgumentException.class, () -> calendar.setName(""));
+////  }
 //
-//  @Test
-//  public void testSetName() {
-//    calendar = new Calendar("OldName", "America/New_York");
-//    calendar.setName("NewName");
-//    assertEquals("NewName", calendar.getName());
-//  }
 //
-//  @Test
-//  public void testSetNameNull() {
-//    calendar = new Calendar("TestCal", "America/New_York");
-//    assertThrows(IllegalArgumentException.class, () -> calendar.setName(null));
-//  }
 //
-//  @Test
-//  public void testSetNameEmpty() {
-//    calendar = new Calendar("TestCal", "America/New_York");
-//    assertThrows(IllegalArgumentException.class, () -> calendar.setName(""));
-//  }
+//
+//
+//
+//
 //}

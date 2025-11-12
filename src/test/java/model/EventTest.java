@@ -499,4 +499,5 @@ public class EventTest {
       assertEquals("S4", ((Event) e).getSeriesId());
     }
   }
+
 }
