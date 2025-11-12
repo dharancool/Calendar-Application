@@ -26,8 +26,8 @@ public class CommandContext {
    * Constructor for CommandContext.
    *
    * @param calendarManager the calendar manager
-   * @param view            the view for displaying messages
-   * @param seriesMap       map of event series
+   * @param view the view for displaying messages
+   * @param seriesMap map of event series
    */
   public CommandContext(IcalendarManager calendarManager, IcalendarView view,
                         Map<String, EventSeries> seriesMap) {
@@ -53,9 +53,6 @@ public class CommandContext {
     return seriesCounter;
   }
 
-  /**
-   * for incrementing series counter.
-   */
   public void incrementSeriesCounter() {
     seriesCounter++;
   }

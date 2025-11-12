@@ -1,4 +1,3 @@
-/*
 package controller;
 
 
@@ -9,10 +8,10 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import calendar.controller.CalendarController;
-import calendar.model.Calendar;
+import calendar.model.CalendarManager;
 import calendar.model.EventSeries;
 import calendar.model.EventStatus;
-import calendar.model.Icalendar;
+import calendar.model.IcalendarManager;
 import calendar.model.Ievent;
 import calendar.view.IcalendarView;
 import java.io.File;
@@ -26,24 +25,20 @@ import org.junit.Before;
 import org.junit.Test;
 
 
-*/
 /**
  * Test for Calendar Controller.
- *//*
-
+ */
 public class CalendarControllerTest {
-  private Icalendar model;
+  private IcalendarManager model;
   private TestView view;
   private CalendarController controller;
 
-  */
-/**
- * Used to set up variables needed for conducting the tests later.
- *//*
-
+  /**
+   * Used to set up variables needed for conducting the tests later.
+   */
   @Before
   public void setUp() {
-    model = new Calendar();
+    model = new CalendarManager();
     view = new TestView();
     controller = new CalendarController(model, view);
   }
@@ -54,7 +49,7 @@ public class CalendarControllerTest {
   public void testCreateSingleEvent() {
     controller.processCommand(
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(1, events.size());
     assertEquals("Meeting", events.get(0).getSubject());
   }
@@ -62,7 +57,7 @@ public class CalendarControllerTest {
   @Test
   public void testCreateAllDayEvent() {
     controller.processCommand("create event \"All Day Meeting\" on 2025-05-05");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(1, events.size());
     assertTrue(events.get(0).isAllDayEvent());
   }
@@ -72,7 +67,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Weekly Meeting\" from 2025-05-05T10:00 "
             + "to 2025-05-05T11:00 repeats MW for 4 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(4, events.size());
   }
 
@@ -105,7 +100,7 @@ public class CalendarControllerTest {
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
     controller.processCommand(
         "edit events subject Meeting from 2025-05-05T10:00 with \"Updated Meeting\"");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals("Updated Meeting", events.get(0).getSubject());
   }
 
@@ -116,7 +111,7 @@ public class CalendarControllerTest {
             + "repeats MW for 4 times");
     controller.processCommand(
         "edit events subject \"Weekly Meeting\" from 2025-05-07T10:00 with \"New Subject\"");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals("Weekly Meeting", events.get(0).getSubject());
     assertEquals("New Subject", events.get(1).getSubject());
   }
@@ -128,7 +123,7 @@ public class CalendarControllerTest {
             + "repeats MW for 4 times");
     controller.processCommand(
         "edit events start \"Weekly Meeting\" from 2025-05-07T10:00 with 2025-05-07T11:00");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertNotEquals(events.get(0).getSeriesId(), events.get(1).getSeriesId());
   }
 
@@ -151,7 +146,7 @@ public class CalendarControllerTest {
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
     controller.processCommand(
         "edit series location Meeting from 2025-05-05T10:00 with \"Conference Room\"");
-    assertEquals("Conference Room", model.getAllEvents().get(0).getLocation());
+    assertEquals("Conference Room", model.getCurrentCalendar().getAllEvents().get(0).getLocation());
   }
 
   @Test
@@ -162,7 +157,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit series description \"Weekly Meeting\" from 2025-05-05T10:00 "
             + "with \"Updated Description\"");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     for (Ievent event : events) {
       assertEquals("Updated Description", event.getDescription());
     }
@@ -175,7 +170,7 @@ public class CalendarControllerTest {
             + "repeats MW for 4 times");
     controller.processCommand(
         "edit series start \"Weekly Meeting\" from 2025-05-05T10:00 with 2025-05-05T11:00");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     String firstSeriesId = events.get(0).getSeriesId();
     for (Ievent event : events) {
       assertEquals(firstSeriesId, event.getSeriesId());
@@ -199,7 +194,7 @@ public class CalendarControllerTest {
   public void testCreateAllDayEventSeriesWithOccurrences() {
     controller.processCommand(
         "create event \"Daily Standup\" on 2025-05-05 repeats MTWRF for 5 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(5, events.size());
     Ievent firstEvent = events.get(0);
     assertEquals("Daily Standup", firstEvent.getSubject());
@@ -216,7 +211,7 @@ public class CalendarControllerTest {
   public void testCreateAllDayEventSeriesUntilDate() {
     controller.processCommand(
         "create event \"Weekly Review\" on 2025-05-05 repeats MW until 2025-05-14");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(4, events.size());
     for (Ievent event : events) {
       assertEquals("Weekly Review", event.getSubject());
@@ -253,7 +248,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event subject OldSubject from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with NewSubject");
-    assertEquals("NewSubject", model.getAllEvents().get(0).getSubject());
+    assertEquals("NewSubject", model.getCurrentCalendar().getAllEvents().get(0).getSubject());
   }
 
   @Test
@@ -263,7 +258,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event start Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with 2025-05-05T09:00");
-    assertEquals(9, model.getAllEvents().get(0).getStartDateTime().getHour());
+    assertEquals(9, model.getCurrentCalendar().getAllEvents().get(0).getStartDateTime().getHour());
   }
 
   @Test
@@ -273,7 +268,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event end Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with 2025-05-05T12:00");
-    assertEquals(12, model.getAllEvents().get(0).getEndDateTime().getHour());
+    assertEquals(12, model.getCurrentCalendar().getAllEvents().get(0).getEndDateTime().getHour());
   }
 
   @Test
@@ -283,7 +278,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event description Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with \"New Description\"");
-    assertEquals("New Description", model.getAllEvents().get(0).getDescription());
+    assertEquals("New Description", model.getCurrentCalendar().getAllEvents().get(0).getDescription());
   }
 
   @Test
@@ -293,7 +288,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event location Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with \"Room 101\"");
-    assertEquals("Room 101", model.getAllEvents().get(0).getLocation());
+    assertEquals("Room 101", model.getCurrentCalendar().getAllEvents().get(0).getLocation());
   }
 
   @Test
@@ -302,7 +297,7 @@ public class CalendarControllerTest {
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
     controller.processCommand(
         "edit event status Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 with private");
-    assertEquals(EventStatus.PRIVATE, model.getAllEvents().get(0).getStatus());
+    assertEquals(EventStatus.PRIVATE, model.getCurrentCalendar().getAllEvents().get(0).getStatus());
   }
 
   @Test
@@ -353,7 +348,7 @@ public class CalendarControllerTest {
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
     controller.processCommand(
         "edit event status Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 with public");
-    assertEquals(EventStatus.PUBLIC, model.getAllEvents().get(0).getStatus());
+    assertEquals(EventStatus.PUBLIC, model.getCurrentCalendar().getAllEvents().get(0).getStatus());
   }
 
   @Test
@@ -396,7 +391,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Team Standup\" from 2025-05-05T09:00 to 2025-05-05T09:30 "
             + "repeats MTWRF for 10 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(10, events.size());
     assertEquals("Team Standup", events.get(0).getSubject());
   }
@@ -406,7 +401,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Weekly Sync\" from 2025-05-05T14:00 to 2025-05-05T15:00 "
             + "repeats MW until 2025-05-21");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertTrue(events.size() >= 5);
     assertEquals("Weekly Sync", events.get(0).getSubject());
   }
@@ -451,7 +446,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Daily Check\" from 2025-05-05T08:00 to 2025-05-05T08:15 "
             + "repeats MTWRFSU for 7 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(7, events.size());
   }
 
@@ -460,7 +455,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Weekend Plans\" from 2025-05-03T10:00 to 2025-05-03T11:00 "
             + "repeats SU for 4 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(4, events.size());
   }
 
@@ -484,7 +479,7 @@ public class CalendarControllerTest {
   public void testCreateSingleEventWithQuotedSubject() {
     controller.processCommand(
         "create event \"Important Meeting\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(1, events.size());
     assertEquals("Important Meeting", events.get(0).getSubject());
   }
@@ -549,7 +544,7 @@ public class CalendarControllerTest {
   @Test
   public void testCreateAllDayEventWithQuotedSubject() {
     controller.processCommand("create event \"Company Holiday\" on 2025-07-04");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(1, events.size());
     assertEquals("Company Holiday", events.get(0).getSubject());
     assertTrue(events.get(0).isAllDayEvent());
@@ -576,7 +571,7 @@ public class CalendarControllerTest {
     view.addCommand("print events on 2025-05-05");
     view.addCommand("exit");
     controller.start();
-    assertEquals(2, model.getAllEvents().size());
+    assertEquals(2, model.getCurrentCalendar().getAllEvents().size());
     assertTrue(view.getMessages().size() > 3);
   }
 
@@ -586,7 +581,7 @@ public class CalendarControllerTest {
     view.addCommand("create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
     view.addCommand("exit");
     controller.start();
-    assertEquals(1, model.getAllEvents().size());
+    assertEquals(1, model.getCurrentCalendar().getAllEvents().size());
     assertTrue(view.getLastError().length() > 0);
   }
 
@@ -643,7 +638,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "edit event status Meeting from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "with invalidstatus");
-    assertEquals(EventStatus.PUBLIC, model.getAllEvents().get(0).getStatus());
+    assertEquals(EventStatus.PUBLIC, model.getCurrentCalendar().getAllEvents().get(0).getStatus());
   }
 
   @Test
@@ -662,7 +657,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Monday Only\" from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "repeats M for 3 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(3, events.size());
   }
 
@@ -671,7 +666,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Every Day\" from 2025-05-05T10:00 to 2025-05-05T11:00 "
             + "repeats MTWRFSU for 7 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(7, events.size());
   }
 
@@ -680,7 +675,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Weekend Only\" from 2025-05-03T10:00 to 2025-05-03T11:00 "
             + "repeats SU for 2 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(2, events.size());
   }
 
@@ -689,7 +684,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Thursday Meeting\" from 2025-05-01T10:00 to 2025-05-01T11:00 "
             + "repeats R for 3 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(3, events.size());
   }
 
@@ -698,7 +693,7 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Saturday Event\" from 2025-05-03T10:00 to 2025-05-03T11:00 "
             + "repeats S for 2 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(2, events.size());
   }
 
@@ -706,7 +701,7 @@ public class CalendarControllerTest {
   public void testCreateAllDayEventSeriesWithSingleOccurrence() {
     controller.processCommand(
         "create event \"One Day Event\" on 2025-05-05 repeats M for 1 times");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(1, events.size());
     assertTrue(events.get(0).isAllDayEvent());
   }
@@ -715,7 +710,7 @@ public class CalendarControllerTest {
   public void testCreateAllDayEventSeriesWithVeryShortEndDate() {
     controller.processCommand(
         "create event \"Short Series\" on 2025-05-05 repeats MW until 2025-05-07");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(2, events.size());
   }
 
@@ -723,7 +718,7 @@ public class CalendarControllerTest {
   public void testCreateAllDayEventSeriesEndDateBeforeStart() {
     controller.processCommand(
         "create event \"Invalid Series\" on 2025-05-05 repeats MW until 2025-05-04");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(0, events.size());
   }
 
@@ -733,7 +728,7 @@ public class CalendarControllerTest {
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
     controller.processCommand(
         "edit event location Meeting from 2025-05-05T10:00 with \"New Location\"");
-    assertEquals("New Location", model.getAllEvents().get(0).getLocation());
+    assertEquals("New Location", model.getCurrentCalendar().getAllEvents().get(0).getLocation());
   }
 
   @Test
@@ -741,7 +736,7 @@ public class CalendarControllerTest {
     controller.processCommand("create event OpenEnded from 2025-05-05T10:00 to 2025-05-05T11:00");
     controller.processCommand(
         "edit event subject OpenEnded from 2025-05-05T10:00 with NewSubject");
-    assertEquals("NewSubject", model.getAllEvents().get(0).getSubject());
+    assertEquals("NewSubject", model.getCurrentCalendar().getAllEvents().get(0).getSubject());
   }
 
   @Test
@@ -758,7 +753,7 @@ public class CalendarControllerTest {
             + "with \"New Loc\"");
     controller.processCommand(
         "edit event status Updated from 2025-05-05T10:00 to 2025-05-05T11:00 with private");
-    Ievent event = model.getAllEvents().get(0);
+    Ievent event = model.getCurrentCalendar().getAllEvents().get(0);
     assertEquals("Updated", event.getSubject());
     assertEquals("New Desc", event.getDescription());
     assertEquals("New Loc", event.getLocation());
@@ -771,7 +766,7 @@ public class CalendarControllerTest {
         "create event Standalone from 2025-05-05T10:00 to 2025-05-05T11:00");
     controller.processCommand(
         "edit events location Standalone from 2025-05-05T10:00 with \"Conference Room\"");
-    assertEquals("Conference Room", model.getAllEvents().get(0).getLocation());
+    assertEquals("Conference Room", model.getCurrentCalendar().getAllEvents().get(0).getLocation());
   }
 
   @Test
@@ -781,7 +776,7 @@ public class CalendarControllerTest {
             + "repeats MW for 3 times");
     controller.processCommand(
         "edit series location \"Team Sync\" from 2025-05-05T10:00 with \"New Room\"");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     for (Ievent event : events) {
       assertEquals("New Room", event.getLocation());
     }
@@ -823,7 +818,7 @@ public class CalendarControllerTest {
   public void testCreateEventWithQuotedSubjectAndSpecialCharacters() {
     controller.processCommand(
         "create event \"Meeting: Q&A Session\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    assertEquals("Meeting: Q&A Session", model.getAllEvents().get(0).getSubject());
+    assertEquals("Meeting: Q&A Session", model.getCurrentCalendar().getAllEvents().get(0).getSubject());
   }
 
   @Test
@@ -831,14 +826,14 @@ public class CalendarControllerTest {
     controller.processCommand(
         "create event \"Daily Standup\" from 2025-05-05T09:00 to 2025-05-05T09:30 "
             + "repeats MTWRF for 5 times");
-    List<Ievent> eventsBeforeEdit = model.getAllEvents();
+    List<Ievent> eventsBeforeEdit = model.getCurrentCalendar().getAllEvents();
     assertEquals(5, eventsBeforeEdit.size());
     String originalSeriesId = eventsBeforeEdit.get(0).getSeriesId();
     System.out.println("Original series ID: " + originalSeriesId);
     controller.processCommand(
         "edit events description \"Daily Standup\" "
             + "from 2025-05-07T09:00 with \"Updated Description\"");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     assertEquals(5, events.size());
     int updatedCount = 0;
     for (Ievent event : events) {
@@ -870,7 +865,7 @@ public class CalendarControllerTest {
   public void testPrintEventsInRangeWithEventsWithoutEndTime() {
     controller.processCommand(
         "create event \"No End\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     events.get(0).setEndDateTime(null);
     controller.processCommand(
         "print events from 2025-05-05T09:00 to 2025-05-05T23:00");
@@ -908,7 +903,7 @@ public class CalendarControllerTest {
   @Test
   public void testExportCalendarWithEventsWithoutEndTime() {
     controller.processCommand("create event NoEnd from 2025-05-05T10:00 to 2025-05-05T11:00");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     events.get(0).setEndDateTime(null);
     controller.processCommand("export cal no_end_time.csv");
     assertTrue(view.getLastMessage().contains("exported"));
@@ -946,7 +941,7 @@ public class CalendarControllerTest {
   public void testExportCalendarWithEventWithNewlinesInFields() {
     controller.processCommand(
         "create event \"Multiline Event\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    List<Ievent> events = model.getAllEvents();
+    List<Ievent> events = model.getCurrentCalendar().getAllEvents();
     events.get(0).setDescription("Line1\nLine2");
     controller.processCommand("export cal newlines_test.csv");
     assertTrue(view.getLastMessage().contains("exported"));
@@ -1000,6 +995,90 @@ public class CalendarControllerTest {
     controller.processCommand("export cal mixed_events.csv");
     assertTrue(view.getLastMessage().contains("exported"));
     new File("mixed_events.csv").delete();
+  }
+
+  @Test
+  public void testCreateCalendar() {
+    controller.processCommand("create calendar --name Work --timezone America/Chicago");
+    assertTrue(view.getLastMessage().contains("Calendar 'Work' created"));
+    assertNotNull(model.getCalendar("Work"));
+  }
+
+  @Test
+  public void testUseCalendar() {
+    controller.processCommand("create calendar --name Personal --timezone America/New_York");
+    controller.processCommand("use calendar --name Personal");
+    assertTrue(view.getLastMessage().contains("Switched to calendar 'Personal'"));
+    assertEquals("Personal", model.getCurrentCalendar().getName());
+  }
+
+  @Test
+  public void testEditCalendarName() {
+    controller.processCommand("create calendar --name OldName --timezone America/New_York");
+    controller.processCommand("edit calendar --name OldName --property name NewName");
+    assertTrue(view.getLastMessage().contains("Calendar 'OldName' updated"));
+    assertNotNull(model.getCalendar("NewName"));
+  }
+
+  @Test
+  public void testEditCalendarTimezone() {
+    controller.processCommand("create calendar --name Work --timezone America/New_York");
+    controller.processCommand("edit calendar --name Work --property timezone Europe/London");
+    assertEquals(ZoneId.of("Europe/London"), model.getCalendar("Work").getTimezone());
+  }
+
+  @Test
+  public void testCopyEventToAnotherCalendar() {
+    controller.processCommand("create calendar --name Work --timezone America/New_York");
+    controller.processCommand("create calendar --name Personal --timezone America/Chicago");
+    controller.processCommand("use calendar --name Work");
+    controller.processCommand("create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
+    controller.processCommand(
+        "copy event Meeting on 2025-05-05T10:00 --target Personal to 2025-05-05T10:00");
+
+    assertTrue(view.getLastMessage().contains("Copied 1 event"));
+    assertEquals(1, model.getCalendar("Personal").getAllEvents().size());
+  }
+
+  @Test
+  public void testCopyEventsOnDate() {
+    controller.processCommand("create calendar --name Work --timezone America/New_York");
+    controller.processCommand("create calendar --name Personal --timezone America/New_York");
+    controller.processCommand("use calendar --name Work");
+    controller.processCommand("create event Meeting1 from 2025-05-05T10:00 to 2025-05-05T11:00");
+    controller.processCommand("create event Meeting2 from 2025-05-05T14:00 to 2025-05-05T15:00");
+    controller.processCommand("copy events on 2025-05-05 --target Personal to 2025-05-05");
+
+    assertEquals(2, model.getCalendar("Personal").getAllEvents().size());
+  }
+
+  @Test
+  public void testCopyEventsBetweenDates() {
+    controller.processCommand("create calendar --name Work --timezone America/New_York");
+    controller.processCommand("create calendar --name Personal --timezone America/New_York");
+    controller.processCommand("use calendar --name Work");
+    controller.processCommand("create event Meeting1 from 2025-05-05T10:00 to 2025-05-05T11:00");
+    controller.processCommand("create event Meeting2 from 2025-05-06T10:00 to 2025-05-06T11:00");
+    controller.processCommand(
+        "copy events between 2025-05-05 and 2025-05-06 --target Personal to 2025-05-10");
+
+    assertEquals(2, model.getCalendar("Personal").getAllEvents().size());
+  }
+
+  @Test
+  public void testExportCalendarToCsv() {
+    controller.processCommand("create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
+    controller.processCommand("export cal test_export.csv");
+    assertTrue(view.getLastMessage().contains("exported"));
+    new File("test_export.csv").delete();
+  }
+
+  @Test
+  public void testExportCalendarToIcal() {
+    controller.processCommand("create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00");
+    controller.processCommand("export cal test_export.ics");
+    assertTrue(view.getLastMessage().contains("exported"));
+    new File("test_export.ics").delete();
   }
 
   private static class TestView implements IcalendarView {
@@ -1058,7 +1137,7 @@ public class CalendarControllerTest {
   @Test
   public void testStartSkipsBlanksThenExits() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     final CalendarController c = new CalendarController(m, v);
     v.addCommand("");
     v.addCommand("   ");
@@ -1074,7 +1153,7 @@ public class CalendarControllerTest {
   @Test
   public void testProcessCommandExitNoError() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand("exit");
@@ -1085,7 +1164,7 @@ public class CalendarControllerTest {
   @Test
   public void testCreateEventSeriesPersistsSeriesIdAndMessage() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand(
@@ -1093,7 +1172,7 @@ public class CalendarControllerTest {
             +
             "2025-05-05T09:00 to 2025-05-05T09:10 repeats MTWRF for 3 times");
 
-    List<Ievent> all = m.getAllEvents();
+    List<Ievent> all = m.getCurrentCalendar().getAllEvents();
     assertFalse(all.isEmpty());
     String sid = all.get(0).getSeriesId();
     for (Ievent e : all) {
@@ -1107,7 +1186,7 @@ public class CalendarControllerTest {
   @Test
   public void testCreateSeriesWithMixedValidAndInvalidDayCode() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand(
@@ -1121,19 +1200,19 @@ public class CalendarControllerTest {
   @Test
   public void testStatusDefaultsToPublicWhenNotPrivate() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand("create event S from 2025-05-05T10:00 to 2025-05-05T11:00");
     c.processCommand("edit event status S from 2025-05-05T10:00 to 2025-05-05T11:00 with PuBlIc");
-    assertEquals(EventStatus.PUBLIC, m.getAllEvents().get(0).getStatus());
+    assertEquals(EventStatus.PUBLIC, m.getCurrentCalendar().getAllEvents().get(0).getStatus());
   }
 
 
   @Test
   public void testEditSingleEventMultipleMatchesShowsSpecificError() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand("create event D from 2025-05-05T10:00 to 2025-05-05T11:00");
@@ -1147,17 +1226,17 @@ public class CalendarControllerTest {
   @Test
   public void testEditEventsFromStartTriggersSplitAndNewSeriesIds() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand(
         "create event \"R\" from 2025-06-02T09:00 to 2025-06-02T10:00 repeats MTWRF for 4 times");
-    List<Ievent> before = m.getAllEvents();
+    List<Ievent> before = m.getCurrentCalendar().getAllEvents();
     String oldSid = before.get(0).getSeriesId();
 
     c.processCommand("edit events start \"R\" from 2025-06-03T09:00 with 2025-06-03T10:00");
 
-    List<Ievent> after = m.getAllEvents();
+    List<Ievent> after = m.getCurrentCalendar().getAllEvents();
     int changed = 0;
     int unchanged = 0;
     for (Ievent e : after) {
@@ -1176,7 +1255,7 @@ public class CalendarControllerTest {
   @Test
   public void testPrintRangeHeaderContainsZoneTimestamp() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand("create event X from 2025-09-01T08:00 to 2025-09-01T09:00");
@@ -1191,11 +1270,11 @@ public class CalendarControllerTest {
   @Test
   public void testPrintEventsOnDateShowsNawhenNoEnd() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand("create event X from 2025-08-01T10:00 to 2025-08-01T11:00");
-    m.getAllEvents().get(0).setEndDateTime(null);
+    m.getCurrentCalendar().getAllEvents().get(0).setEndDateTime(null);
     c.processCommand("print events on 2025-08-01");
 
     String joined = v.getMessages().toString();
@@ -1206,15 +1285,15 @@ public class CalendarControllerTest {
   @Test
   public void testEditSeriesSubjectDoesNotSplitIds() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
     c.processCommand(
         "create event \"Block\" from 2025-07-01T09:00 to 2025-07-01T10:00 repeats MW for 3 times");
-    String sid = m.getAllEvents().get(0).getSeriesId();
+    String sid = m.getCurrentCalendar().getAllEvents().get(0).getSeriesId();
 
     c.processCommand("edit series subject \"Block\" from 2025-07-02T09:00 with Renamed");
 
-    for (Ievent e : m.getAllEvents()) {
+    for (Ievent e : m.getCurrentCalendar().getAllEvents()) {
       assertEquals("Renamed", e.getSubject());
       assertEquals(sid, e.getSeriesId());
     }
@@ -1225,7 +1304,7 @@ public class CalendarControllerTest {
   public void testExportFailureSurfacesMessage() {
     TestView v = new TestView();
     // Minimal shim calendar throwing on export
-    Icalendar m = new Calendar() {
+    IcalendarManager m = new CalendarManager() {
       @Override
       public String exportToCsv(String f) throws Exception {
         throw new Exception("disk full");
@@ -1240,7 +1319,7 @@ public class CalendarControllerTest {
   @Test
   public void testEditEventWithMalformedOptionalEndIsRejected() {
     TestView v = new TestView();
-    Icalendar m = new Calendar();
+    IcalendarManager m = new CalendarManager();
     CalendarController c = new CalendarController(m, v);
 
     c.processCommand("create event Z from 2025-05-05T10:00 to 2025-05-05T11:00");
@@ -1253,4 +1332,3 @@ public class CalendarControllerTest {
 
 
 }
-*/

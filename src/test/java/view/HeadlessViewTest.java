@@ -1,4 +1,3 @@
-/*
 package view;
 
 import static org.junit.Assert.assertEquals;
@@ -15,19 +14,17 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-*/
 /**
  * Test class for HeadlessView.
- *//*
-
+ */
 public class HeadlessViewTest {
 
   private static final String VALID_FILE =
-      "res/commands.txt";
+      "/Users/dharan/f25-hw4-calendar-1-group-Team_Robust/res/commands.txt";
   private static final String FILE_WITHOUT_EXIT =
-      "res/invalid.txt";
+      "/Users/dharan/f25-hw4-calendar-1-group-Team_Robust/res/invalid.txt";
   private static final String EMPTY_FILE =
-      "res/empty.txt";
+      "/Users/dharan/f25-hw4-calendar-1-group-Team_Robust/res/empty.txt";
 
   private HeadlessView view;
 
@@ -36,11 +33,9 @@ public class HeadlessViewTest {
   private final PrintStream originalOut = System.out;
   private final PrintStream originalErr = System.err;
 
-  */
-/**
- * Executes before every test.
- *//*
-
+  /**
+   * Executes before every test.
+   */
   @Before
   public void setUp() throws IOException {
     view = new HeadlessView(VALID_FILE);
@@ -48,11 +43,9 @@ public class HeadlessViewTest {
     System.setErr(new PrintStream(errContent));
   }
 
-  */
-/**
- * Resets standard output/error after tests.
- *//*
-
+  /**
+   * Resets standard output/error after tests.
+   */
   @After
   public void tearDown() {
     System.setOut(originalOut);
@@ -118,4 +111,3 @@ public class HeadlessViewTest {
     }
   }
 }
-*/
