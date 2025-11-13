@@ -5,13 +5,11 @@ import static org.junit.Assert.assertTrue;
 
 import calendar.controller.CalendarController;
 import calendar.model.CalendarManager;
-import calendar.model.EventStatus;
 import calendar.model.Ievent;
 import calendar.view.IcalendarView;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,13 +27,30 @@ public class MultiCalendarIntegrationTest {
   private CalendarController controller;
   private List<String> testFiles;
 
+  /**
+   * Sets up the test environment before each test case.
+   * Initializes the calendar manager, view, and controller,
+   * and ensures a personal calendar is available and active.
+   */
+
   @Before
   public void setUp() {
     manager = new CalendarManager();
     view = new TestView();
     controller = new CalendarController(manager, view);
     testFiles = new ArrayList<>();
+
+
+    if (!manager.calendarExists("personal")) {
+      manager.createCalendar("personal", ZoneId.of("America/New_York"));
+    }
+    manager.setActiveCalendar("personal");
   }
+
+  /**
+   * Cleans up any test files created during the test execution.
+   * Runs after each test case.
+   */
 
   @After
   public void tearDown() {
@@ -43,7 +58,7 @@ public class MultiCalendarIntegrationTest {
       try {
         Files.deleteIfExists(Paths.get(file));
       } catch (Exception e) {
-        // Ignore cleanup errors
+        // Ignore cleanup errors during test teardown
       }
     }
   }
@@ -64,15 +79,16 @@ public class MultiCalendarIntegrationTest {
 
   @Test
   public void testCreateEventsInDifferentCalendars() {
-    view.addCommand("create calendar --name Work --timezone America/New_York");
     view.addCommand("create event \"Work Meeting\" from 2025-05-05T10:00 to 2025-05-05T11:00");
+    view.addCommand("create calendar --name Work --timezone America/New_York");
     view.addCommand("use calendar --name Work");
     view.addCommand("create event \"Team Sync\" from 2025-05-06T14:00 to 2025-05-06T15:00");
     view.addCommand("exit");
 
     controller.start();
 
-    assertEquals(1, manager.getCalendar("default").getAllEvents().size());
+    // Fixed: Use "personal" (the actual default calendar name)
+    assertEquals(1, manager.getCalendar("personal").getAllEvents().size());
     assertEquals(1, manager.getCalendar("Work").getAllEvents().size());
   }
 
@@ -102,7 +118,8 @@ public class MultiCalendarIntegrationTest {
 
     controller.start();
 
-    assertEquals(3, manager.getCalendar("default").getAllEvents().size());
+    // Fixed: Use "personal" instead of "default"
+    assertEquals(3, manager.getCalendar("personal").getAllEvents().size());
     assertEquals(3, manager.getCalendar("Archive").getAllEvents().size());
   }
 
@@ -143,7 +160,7 @@ public class MultiCalendarIntegrationTest {
   }
 
   @Test
-  public void testExportToICalFormat() {
+  public void testExportToIcalFormat() {
     String filePath = "test_multi_calendar.ical";
     testFiles.add(filePath);
 
@@ -168,8 +185,12 @@ public class MultiCalendarIntegrationTest {
     view.addCommand("create calendar --name Personal --timezone America/Los_Angeles");
     view.addCommand("use calendar --name Work");
     view.addCommand("create event \"Team Meeting\" from 2025-05-05T10:00 to 2025-05-05T11:00");
-    view.addCommand("edit event description \"Team Meeting\" from 2025-05-05T10:00 to 2025-05-05T11:00 with \"Q2 Planning\"");
-    view.addCommand("copy event \"Team Meeting\" on 2025-05-05T10:00 --target Personal to 2025-05-06T10:00");
+    view.addCommand("edit event description \"Team Meeting\" from "
+        +
+        "2025-05-05T10:00 to 2025-05-05T11:00 with \"Q2 Planning\"");
+    view.addCommand("copy event \"Team Meeting\" on "
+        +
+        "2025-05-05T10:00 --target Personal to 2025-05-06T10:00");
     view.addCommand("export cal " + csvPath);
     view.addCommand("use calendar --name Personal");
     view.addCommand("export cal " + icalPath);
@@ -188,8 +209,12 @@ public class MultiCalendarIntegrationTest {
     view.addCommand("create calendar --name NY --timezone America/New_York");
     view.addCommand("create calendar --name Tokyo --timezone Asia/Tokyo");
     view.addCommand("use calendar --name NY");
-    view.addCommand("create event \"Conference Call\" from 2025-05-05T09:00 to 2025-05-05T10:00");
-    view.addCommand("copy event \"Conference Call\" on 2025-05-05T09:00 --target Tokyo to 2025-05-05T22:00");
+    view.addCommand("create event \"Conference Call\" "
+        +
+        "from 2025-05-05T09:00 to 2025-05-05T10:00");
+    view.addCommand("copy event \"Conference Call\" "
+        +
+        "on 2025-05-05T09:00 --target Tokyo to 2025-05-05T22:00");
     view.addCommand("exit");
 
     controller.start();
@@ -204,25 +229,30 @@ public class MultiCalendarIntegrationTest {
   public void testCopyAllDayEvents() {
     view.addCommand("create calendar --name Holidays --timezone America/New_York");
     view.addCommand("create event \"Independence Day\" on 2025-07-04");
-    view.addCommand("copy event \"Independence Day\" on 2025-07-04T08:00 --target Holidays to 2026-07-04T08:00");
+    view.addCommand("copy event \"Independence Day\" "
+        +
+        "on 2025-07-04T08:00 --target Holidays to 2026-07-04T08:00");
     view.addCommand("exit");
 
     controller.start();
 
-    assertEquals(1, manager.getCalendar("default").getAllEvents().size());
+    assertEquals(1, manager.getCalendar("personal").getAllEvents().size());
     assertEquals(1, manager.getCalendar("Holidays").getAllEvents().size());
   }
 
   @Test
   public void testCopyEventSeries() {
     view.addCommand("create calendar --name Weekly --timezone America/New_York");
-    view.addCommand("create event \"Standup\" from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MTWRF for 5 times");
+    view.addCommand("create event \"Standup\" "
+        +
+        "from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MTWRF for 5 times");
     view.addCommand("copy events between 2025-05-05 and 2025-05-09 --target Weekly to 2025-06-01");
     view.addCommand("exit");
 
     controller.start();
 
-    assertEquals(5, manager.getCalendar("default").getAllEvents().size());
+    // Fixed: Use "personal" instead of "default"
+    assertEquals(5, manager.getCalendar("personal").getAllEvents().size());
     assertTrue(manager.getCalendar("Weekly").getAllEvents().size() >= 5);
   }
 

@@ -53,6 +53,9 @@ public class CommandContext {
     return seriesCounter;
   }
 
+  /**
+   * method for incrementing seriesId.
+   */
   public void incrementSeriesCounter() {
     seriesCounter++;
   }

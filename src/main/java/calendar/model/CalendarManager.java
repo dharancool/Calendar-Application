@@ -94,7 +94,7 @@ public class CalendarManager implements IcalendarManager {
           throw new IllegalArgumentException("Calendar with name '" + newValue
               + "' already exists");
         }
-        // Rename calendar
+
         Icalendar calendar = calendars.remove(currentName);
         ZoneId timezone = calendarTimezones.remove(currentName);
         calendars.put(newValue, calendar);
@@ -139,7 +139,7 @@ public class CalendarManager implements IcalendarManager {
     Icalendar target = calendars.get(targetCalendar);
     ZoneId targetTimezone = calendarTimezones.get(targetCalendar);
 
-    // Find the event in source calendar
+
     List<Ievent> matches = source.findEvents(eventName, sourceStart, null);
     if (matches.isEmpty()) {
       throw new IllegalArgumentException("Event not found: " + eventName
@@ -148,7 +148,7 @@ public class CalendarManager implements IcalendarManager {
 
     Ievent sourceEvent = matches.get(0);
 
-    // Create a copy with new start time in target timezone
+
     Event copiedEvent = createCopiedEvent(sourceEvent, targetStart, targetTimezone);
 
     try {
@@ -177,7 +177,7 @@ public class CalendarManager implements IcalendarManager {
     List<Ievent> eventsOnDate = source.getEventsOnDate(sourceDate);
 
     for (Ievent event : eventsOnDate) {
-      // Calculate time offset for the date shift
+
       long daysDiff = ChronoUnit.DAYS.between(sourceDate, targetDate);
       ZonedDateTime newStart = event.getStartDateTime()
           .plusDays(daysDiff)
@@ -188,7 +188,7 @@ public class CalendarManager implements IcalendarManager {
       try {
         target.addEvent(copiedEvent);
       } catch (IllegalArgumentException e) {
-        // Skip events that conflict
+
         System.err.println("Skipping event due to conflict: " + event.getSubject());
       }
     }
@@ -210,7 +210,7 @@ public class CalendarManager implements IcalendarManager {
     ZoneId sourceTimezone = calendarTimezones.get(activeCalendarName);
     ZoneId targetTimezone = calendarTimezones.get(targetCalendar);
 
-    // Get all events in the range
+
     ZonedDateTime rangeStart = startDate.atStartOfDay(sourceTimezone);
     ZonedDateTime rangeEnd = endDate.plusDays(1).atStartOfDay(sourceTimezone);
     List<Ievent> eventsInRange = source.getEventsInRange(rangeStart, rangeEnd);
@@ -227,7 +227,7 @@ public class CalendarManager implements IcalendarManager {
       try {
         target.addEvent(copiedEvent);
       } catch (IllegalArgumentException e) {
-        // Skip events that conflict
+
         System.err.println("Skipping event due to conflict: " + event.getSubject());
       }
     }
