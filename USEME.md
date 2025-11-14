@@ -1,175 +1,273 @@
-# Calendar Application - USEME.md
+# Calendar Application - User Guide
+
+## Overview
+This is a command-line calendar application that supports creating, editing, and querying events. It can run in both interactive and headless modes.
+
+## Building the Application
 
 ### Prerequisites
 - Java 11 or higher
-- Gradle
+- Gradle (included via Gradle Wrapper)
 
-### Build
+### Creating the JAR File
+From the project root directory, run:
 ```bash
-# Linux/Mac
 ./gradlew jar
+```
 
-Creates JAR file in `build/libs/calendar-1.0-SNAPSHOT.jar`
-
-### Run
-
-**Interactive Mode** - Type commands one at a time:
+On Windows:
 ```bash
-java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode interactive
+gradlew.bat jar
 ```
 
-**Headless Mode** - Execute commands from file:
+This will create a JAR file in the `build/libs/` directory.
+
+## Running the Application
+
+### Interactive Mode
+Interactive mode allows you to type commands one at a time and see immediate results.
 ```bash
-java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode headless res/commands.txt
-```
-⚠️ Command file must end with `exit` command
-
-## Command Reference
-
-### Calendar Management
-
-#### Create Calendar
-```
-create calendar --name <name> --timezone <area/location>
-```
-Example: `create calendar --name Work --timezone America/New_York`
-
-#### Edit Calendar
-```
-edit calendar --name <name> --property <property> <value>
-```
-Properties: `name`, `timezone`  
-Example: `edit calendar --name Work --property timezone America/Chicago`
-
-#### Switch Active Calendar
-```
-use calendar --name <name>
-```
-Example: `use calendar --name Work`
-
-⚠️ **Important:** You must use a calendar before creating or managing events
-
-### Event Management
-
-#### Create Events
-
-**Single timed event:**
-```
-create event "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm
-```
-Example: `create event "Team Meeting" from 2025-05-05T10:00 to 2025-05-05T11:00`
-
-**All-day event:**
-```
-create event "<subject>" on YYYY-MM-DD
-```
-Example: `create event "Company Holiday" on 2025-07-04`
-
-#### Create Recurring Events
-
-**Repeat N times:**
-```
-create event "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm repeats <days> for N times
-```
-Example: `create event "Standup" from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MWF for 10 times`
-
-**Repeat until date:**
-```
-create event "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm repeats <days> until YYYY-MM-DD
-```
-Example: `create event "Gym" from 2025-05-05T06:00 to 2025-05-05T07:00 repeats TR until 2025-06-30`
-
-#### Edit Events
-
-**Single instance:**
-```
-edit event <property> "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm with <value>
+java -jar build/libs/calendar.jar --mode interactive
 ```
 
-**This and future in series:**
+Example session:
 ```
-edit events <property> "<subject>" from YYYY-MM-DDThh:mm with <value>
+> create event "Team Meeting" from 2025-05-05T10:00 to 2025-05-05T11:00
+Event created: Team Meeting
+
+> print events on 2025-05-05
+Events on 2025-05-05:
+  • Team Meeting from 10:00 to 11:00
+
+> exit
+Exiting calendar application.
 ```
 
-**Entire series:**
-```
-edit series <property> "<subject>" from YYYY-MM-DDThh:mm with <value>
-```
-
-**Properties:** `subject`, `start`, `end`, `description`, `location`, `status`
-
-### Copy Events
-
-**Single event:**
-```
-copy event "<name>" on YYYY-MM-DDThh:mm --target <calendar> to YYYY-MM-DDThh:mm
+### Headless Mode
+Headless mode reads commands from a text file and executes them sequentially.
+```bash
+java -jar build/libs/calendar.jar --mode headless res/commands.txt
 ```
 
-**All events on date:**
+**Important:** The command file MUST end with an `exit` command, or the application will display an error.
+
+## Supported Commands
+
+### Creating Single Events
+
+**Create a timed event:**
 ```
-copy events on YYYY-MM-DD --target <calendar> to YYYY-MM-DD
+create event <subject> from <YYYY-MM-DDThh:mm> to <YYYY-MM-DDThh:mm>
+```
+Example:
+```
+create event "Doctor Appointment" from 2025-05-10T14:00 to 2025-05-10T15:30
 ```
 
-**Date range:**
+**Create an all-day event:**
 ```
-copy events between YYYY-MM-DD and YYYY-MM-DD --target <calendar> to YYYY-MM-DD
+create event <subject> on <YYYY-MM-DD>
 ```
-
-### Query Events
-
-**View events on date:**
+Example:
 ```
-print events on YYYY-MM-DD
+create event "Birthday Party" on 2025-06-15
 ```
 
-**View events in range:**
+**Note:** For multi-word subjects, use double quotes.
+
+### Creating Event Series (Recurring Events)
+
+**Repeat for a specific number of times:**
 ```
-print events from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm
+create event <subject> from <YYYY-MM-DDThh:mm> to <YYYY-MM-DDThh:mm> repeats <days> for <N> times
+```
+Example:
+```
+create event "Weekly Standup" from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MWF for 10 times
 ```
 
-**Check availability:**
+**Repeat until a specific date:**
 ```
-show status on YYYY-MM-DDThh:mm
+create event <subject> from <YYYY-MM-DDThh:mm> to <YYYY-MM-DDThh:mm> repeats <days> until <YYYY-MM-DD>
 ```
-Returns: `busy` or `available`
-
-### Export Calendar
-
-**CSV format (Google Calendar compatible):**
+Example:
 ```
-export cal filename.csv
+create event "Gym Session" from 2025-05-05T06:00 to 2025-05-05T07:00 repeats TR until 2025-06-30
 ```
 
-**iCal format :**
+**All-day recurring events:**
 ```
-export cal filename.ical
+create event <subject> on <YYYY-MM-DD> repeats <days> for <N> times
+create event <subject> on <YYYY-MM-DD> repeats <days> until <YYYY-MM-DD>
+```
+Example:
+```
+create event "Office Closed" on 2025-05-05 repeats SU for 8 times
 ```
 
+**Day codes:**
+- M = Monday
+- T = Tuesday
+- W = Wednesday
+- R = Thursday (R for thuRsday to avoid conflict with T)
+- F = Friday
+- S = Saturday
+- U = Sunday (U for sUnday to avoid conflict with S)
 
-### Exit Application
+### Editing Events
+
+**Edit a single event instance:**
+```
+edit event <property> <subject> from <YYYY-MM-DDThh:mm> to <YYYY-MM-DDThh:mm> with <new_value>
+```
+Example:
+```
+edit event subject "Team Meeting" from 2025-05-05T10:00 to 2025-05-05T11:00 with "Project Review"
+edit event location "Team Meeting" from 2025-05-05T10:00 to 2025-05-05T11:00 with "Room 302"
+```
+
+**Edit this event and all future events in a series:**
+```
+edit events <property> <subject> from <YYYY-MM-DDThh:mm> with <new_value>
+```
+Example:
+```
+edit events start "Weekly Standup" from 2025-05-12T09:00 with 2025-05-12T09:30
+```
+
+**Edit all events in a series:**
+```
+edit series <property> <subject> from <YYYY-MM-DDThh:mm> with <new_value>
+```
+Example:
+```
+edit series location "Weekly Standup" from 2025-05-05T09:00 with "Conference Room A"
+```
+
+**Available properties:**
+- `subject` - Event title/name
+- `start` - Start date and time (format: YYYY-MM-DDThh:mm)
+- `end` - End date and time (format: YYYY-MM-DDThh:mm)
+- `description` - Longer description text
+- `location` - Physical or online location
+- `status` - Either "public" or "private"
+
+### Querying Events
+
+**View events on a specific date:**
+```
+print events on <YYYY-MM-DD>
+```
+Example:
+```
+print events on 2025-05-15
+```
+
+**View events in a date/time range:**
+```
+print events from <YYYY-MM-DDThh:mm> to <YYYY-MM-DDThh:mm>
+```
+Example:
+```
+print events from 2025-05-01T00:00 to 2025-05-31T23:59
+```
+
+**Check availability at a specific time:**
+```
+show status on <YYYY-MM-DDThh:mm>
+```
+Example:
+```
+show status on 2025-05-15T14:00
+```
+Output: Either `busy` or `available`
+
+### Exporting Calendar
+
+**Export to CSV file (Google Calendar compatible):**
+```
+export cal <filename.csv>
+```
+Example:
+```
+export cal my_calendar.csv
+```
+
+The application will display the absolute path of the created file. You can import this CSV file directly into Google Calendar.
+
+### Exiting
+
+**Exit the application:**
 ```
 exit
 ```
 
-## Commands.txt example
+## Example Command Files
 
-```bash
-# Create calendars
-create calendar --name Work --timezone America/New_York
-create calendar --name Personal --timezone America/Los_Angeles
-
-# Work with Work calendar
-use calendar --name Work
-create event "Morning Standup" from 2025-01-20T09:00 to 2025-01-20T09:30 repeats MTWRF for 10 times
-create event "Team Meeting" from 2025-01-20T14:00 to 2025-01-20T15:00
-edit event location "Team Meeting" from 2025-01-20T14:00 to 2025-01-20T15:00 with "Conference Room "
-
-# Copy to Personal calendar
-copy event "Team Meeting" on 2025-01-20T14:00 --target Personal to 2025-01-27T14:00
-
-# Export and exit
-export cal work_calendar.csv
-export cal work_calendar.ical
+### res/commands.txt (Valid Commands)
+```
+create event "Morning Standup" from 2025-05-05T09:00 to 2025-05-05T09:30 repeats MTWRF for 20 times
+create event "Lunch Break" on 2025-05-10
+edit event location "Morning Standup" from 2025-05-05T09:00 to 2025-05-05T09:30 with "Zoom"
+print events on 2025-05-05
+show status on 2025-05-05T09:15
+export cal calendar_export.csv
 exit
 ```
 
+### res/invalid.txt (Contains Invalid Command)
+```
+create event "Valid Event" from 2025-05-05T10:00 to 2025-05-05T11:00
+create invalid command syntax
+print events on 2025-05-05
+exit
+```
+
+## Important Notes
+
+1. **Date/Time Formats:**
+   - Date: `YYYY-MM-DD` (e.g., 2025-05-15)
+   - Time: `hh:mm` in 24-hour format (e.g., 14:30 for 2:30 PM)
+   - DateTime: `YYYY-MM-DDThh:mm` (e.g., 2025-05-15T14:30)
+
+2. **Timezone:** All times are in EST timezone.
+
+3. **Multi-word Subjects:** Enclose in double quotes (e.g., "Team Meeting")
+
+4. **All-Day Events:** Defined as 8:00 AM to 5:00 PM
+
+5. **Event Series:** Single events in a series cannot span multiple days (must start and end on the same day)
+
+6. **Duplicate Events:** Two events cannot have the same subject, start date/time, and end date/time
+
+7. **Command File Requirement:** Headless mode files MUST end with the `exit` command
+
+## Error Handling
+
+The application provides descriptive error messages for:
+- Invalid command syntax
+- Missing required parameters
+- Invalid date/time formats
+- Duplicate events
+- Events not found
+- File I/O errors
+
+Errors are displayed but do not crash the application - you can continue entering commands.
+
+## Troubleshooting
+
+**Issue:** "Command file must end with 'exit' command"
+- **Solution:** Add `exit` as the last line in your command file
+
+**Issue:** "Invalid date/time format"
+- **Solution:** Ensure you're using the correct format (YYYY-MM-DD or YYYY-MM-DDThh:mm)
+
+**Issue:** "Multiple events found. Please be more specific."
+- **Solution:** Provide the end date/time to uniquely identify the event
+
+**Issue:** JAR file not found
+- **Solution:** Run `./gradlew jar` first to build the JAR file
+
+## Contact & Support
+
+For issues or questions, please refer to the project documentation or contact the development team.
