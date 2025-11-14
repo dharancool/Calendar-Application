@@ -37,20 +37,21 @@ public class ExportCalendarCommand implements IcalendarCommand {
   @Override
   public void execute() {
     ExportFormat format;
-    if (filename.toLowerCase().endsWith(".ical") || filename.toLowerCase().endsWith(".ics")) {
-      format = ExportFormat.ICAL;
-    } else if (filename.toLowerCase().endsWith(".csv")) {
-      format = ExportFormat.CSV;
-    } else {
-      throw new IllegalArgumentException(
-          "Unknown file format. Use .csv or .ical extension");
-    }
-
     try {
+      if (filename.toLowerCase().endsWith(".ical") || filename.toLowerCase().endsWith(".ics")) {
+        format = ExportFormat.ICAL;
+      } else if (filename.toLowerCase().endsWith(".csv")) {
+        format = ExportFormat.CSV;
+      } else {
+        throw new IllegalArgumentException(
+            "Unknown file format. Use .csv or .ical extension");
+      }
       ZoneId timezone = context.getActiveTimezone();
       String absolutePath = context.getCalendarManager()
           .getActiveCalendar().export(filename, format, timezone);
       context.getView().displayMessage("Calendar exported to: " + absolutePath);
+    } catch (IllegalArgumentException e) {
+      context.getView().displayError(e.getMessage());
     } catch (Exception e) {
       context.getView().displayError("Failed to export calendar: " + e.getMessage());
     }
