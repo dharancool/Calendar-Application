@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -122,6 +123,15 @@ public class CalendarManager implements IcalendarManager {
   @Override
   public boolean calendarExists(String name) {
     return calendars.containsKey(name);
+  }
+
+  /**
+   * Gets a list of all available calendar names.
+   *
+   * @return list of calendar names
+   */
+  public List<String> getAvailableCalendars() {
+    return new ArrayList<>(calendars.keySet());
   }
 
   @Override

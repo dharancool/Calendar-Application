@@ -1,15 +1,19 @@
+
 import calendar.controller.CalendarController;
+import calendar.controller.GuiController;
 import calendar.controller.IcalendarController;
 import calendar.model.CalendarManager;
 import calendar.model.IcalendarManager;
+import calendar.view.CalendarGuiView;
 import calendar.view.HeadlessView;
 import calendar.view.IcalendarView;
 import calendar.view.InteractiveView;
 import java.io.File;
+import javax.swing.SwingUtilities;
 
 /**
  * Main entry point for the Calendar application.
- * Supports both interactive and headless modes.
+ * Supports interactive, headless, and GUI modes.
  * Updated to use CalendarManager for multi-calendar support.
  */
 public class CalendarRunner {
@@ -32,26 +36,39 @@ public class CalendarRunner {
    * @return 0 if success, 1 if error
    */
   public static int run(String[] args) {
+    // No arguments = GUI mode
+    if (args.length == 0) {
+      return runGuiMode();
+    }
+
+    // Original modes: interactive and headless
     if (args.length < 2) {
       printUsage();
       return 1;
     }
+
     String modeFlag = args[0];
     String mode = args[1];
+
     if (!modeFlag.equalsIgnoreCase("--mode")) {
       System.err.println("First argument must be '--mode'");
+      printUsage();
       return 1;
     }
+
     try {
       IcalendarManager calendarManager = new CalendarManager();
       IcalendarView view;
+
       switch (mode.toLowerCase()) {
         case "interactive":
           view = new InteractiveView();
           break;
+
         case "headless":
           if (args.length < 3) {
             System.err.println("Headless mode requires a command file");
+            printUsage();
             return 1;
           }
           String commandFile = args[2];
@@ -61,14 +78,22 @@ public class CalendarRunner {
           }
           view = new HeadlessView(commandFile);
           break;
+
+        case "gui":
+          // Support explicit --mode gui
+          return runGuiMode();
+
         default:
           System.err.println("Invalid mode: " + mode);
-          System.err.println("Mode must be 'interactive' or 'headless'");
+          System.err.println("Mode must be 'interactive', 'headless', or 'gui'");
+          printUsage();
           return 1;
       }
+
       IcalendarController controller = new CalendarController(calendarManager, view);
       controller.start();
       return 0;
+
     } catch (Exception e) {
       System.err.println("Error starting application: " + e.getMessage());
       e.printStackTrace();
@@ -76,11 +101,48 @@ public class CalendarRunner {
     }
   }
 
+  /**
+   * Runs the application in GUI mode (proper Swing EDT setup).
+   *
+   * @return 0 if success, 1 if error
+   */
+  private static int runGuiMode() {
+    try {
+      SwingUtilities.invokeLater(() -> {
+        try {
+          IcalendarManager calendarManager = new CalendarManager();
 
-  private static void printUsage() {
-    System.err.println("Usage: java -jar calendar.jar --mode <interactive|headless> [file]");
-    System.err.println("  Interactive mode: --mode interactive");
-    System.err.println("  Headless mode: --mode headless <commands-file>");
+          GuiController controller = new GuiController(calendarManager);
+          CalendarGuiView view = new CalendarGuiView(controller);
+
+          controller.setView(view);
+          controller.start();  // Calls view.display() → setVisible(true)
+        } catch (Exception e) {
+          System.err.println("Failed to start GUI: " + e.getMessage());
+          e.printStackTrace();
+        }
+      });
+      return 0;
+
+    } catch (Exception e) {
+      System.err.println("Error launching GUI mode: " + e.getMessage());
+      e.printStackTrace();
+      return 1;
+    }
   }
 
+  /**
+   * Prints usage information.
+   */
+  private static void printUsage() {
+    System.err.println("Usage:");
+    System.err.println("  java -jar calendar.jar");
+    System.err.println("    Starts the GUI mode (default)");
+    System.err.println();
+    System.err.println("  java -jar calendar.jar --mode interactive");
+    System.err.println("    Starts interactive text mode");
+    System.err.println();
+    System.err.println("  java -jar calendar.jar --mode headless <commands-file>");
+    System.err.println("    Executes commands from file in headless mode");
+  }
 }

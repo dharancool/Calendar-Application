@@ -3,6 +3,7 @@ package calendar.model;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.List;
 
 /**
  * Interface for managing multiple calendars.
@@ -74,6 +75,13 @@ public interface IcalendarManager {
    * @return true if exists, false otherwise
    */
   boolean calendarExists(String name);
+
+  /**
+   * Gets a list of all available calendar names.
+   *
+   * @return list of calendar names
+   */
+  List<String> getAvailableCalendars();
 
   /**
    * Copies a single event from source calendar to target calendar.
