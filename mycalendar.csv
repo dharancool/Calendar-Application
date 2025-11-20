@@ -1,0 +1,16 @@
+Subject,Start Date,Start Time,End Date,End Time,All Day Event,Description,Location,Private
+Lunch,05/05/2025,08:00 AM,05/05/2025,05:00 PM,True,,,False
+Daily Standup,05/05/2025,09:15 AM,05/05/2025,09:30 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/06/2025,09:30 AM,False,,,False
+Yoga Class,05/07/2025,07:00 AM,05/07/2025,08:00 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/07/2025,09:30 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/08/2025,09:30 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/09/2025,09:30 AM,False,,,False
+Yoga Class,05/12/2025,07:00 AM,05/12/2025,08:00 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/12/2025,09:30 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/13/2025,09:30 AM,False,,,False
+Yoga Class,05/14/2025,07:00 AM,05/14/2025,08:00 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/14/2025,09:30 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/15/2025,09:30 AM,False,,,False
+Daily Standup,05/05/2025,09:15 AM,05/16/2025,09:30 AM,False,,,False
+Yoga Class,05/19/2025,07:00 AM,05/19/2025,08:00 AM,False,,,False

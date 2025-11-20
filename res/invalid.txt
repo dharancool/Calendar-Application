@@ -1,0 +1,7 @@
+create calendar --name TestCal --timezone America/New_York
+use calendar --name TestCal
+create event "Valid Event" from 2025-05-05T10:00 to 2025-05-05T11:00
+create invalid event without proper format
+create event "Another Valid" on 2025-05-06
+print events on 2025-05-05
+exit
