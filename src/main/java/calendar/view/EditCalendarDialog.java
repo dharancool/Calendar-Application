@@ -35,7 +35,7 @@ public class EditCalendarDialog extends JDialog {
     setSize(400, 180);
     setLocationRelativeTo(getParent());
 
-    // Form panel
+
     JPanel formPanel = new JPanel(new GridLayout(2, 2, 5, 5));
 
     formPanel.add(new JLabel("Property:"));
@@ -47,7 +47,7 @@ public class EditCalendarDialog extends JDialog {
     valueField = new JTextField(20);
     formPanel.add(valueField);
 
-    // Button panel
+
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     JButton saveButton = new JButton("Save");
     saveButton.addActionListener(e -> {

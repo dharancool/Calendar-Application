@@ -55,7 +55,7 @@ public class CreateRecurringEventDialog extends JDialog {
     setSize(500, 500);
     setLocationRelativeTo(getParent());
 
-    // Form panel
+
     JPanel formPanel = new JPanel(new GridLayout(10, 2, 5, 5));
 
     formPanel.add(new JLabel("Subject:"));
@@ -82,7 +82,7 @@ public class CreateRecurringEventDialog extends JDialog {
     descriptionField = new JTextField(20);
     formPanel.add(descriptionField);
 
-    // Repeat days
+
     formPanel.add(new JLabel("Repeat on:"));
 
     sunCheck = new JCheckBox("Sun");
@@ -102,7 +102,7 @@ public class CreateRecurringEventDialog extends JDialog {
     daysPanel.add(satCheck);
     formPanel.add(daysPanel);
 
-    // Repeat count
+
     repeatCountRadio = new JRadioButton("Repeat");
     formPanel.add(repeatCountRadio);
     JPanel countPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -111,19 +111,19 @@ public class CreateRecurringEventDialog extends JDialog {
     countPanel.add(new JLabel("times"));
     formPanel.add(countPanel);
 
-    // Repeat until
+
     repeatUntilRadio = new JRadioButton("Until");
     formPanel.add(repeatUntilRadio);
     repeatUntilField = new JTextField(defaultDate.plusMonths(1).toString(), 10);
     formPanel.add(repeatUntilField);
 
-    // Button group for radio buttons
+
     ButtonGroup group = new ButtonGroup();
     group.add(repeatCountRadio);
     group.add(repeatUntilRadio);
     repeatCountRadio.setSelected(true);
 
-    // Button panel
+
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     JButton createButton = new JButton("Create");
     createButton.addActionListener(e -> {
@@ -158,7 +158,7 @@ public class CreateRecurringEventDialog extends JDialog {
     data.put("location", locationField.getText().trim());
     data.put("description", descriptionField.getText().trim());
 
-    // Build repeat days string
+
     StringBuilder days = new StringBuilder();
     if (sunCheck.isSelected()) {
       days.append("U");

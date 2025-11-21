@@ -49,7 +49,7 @@ public class EditEventDialog extends JDialog {
     setSize(450, 300);
     setLocationRelativeTo(getParent());
 
-    // Form panel
+
     JPanel formPanel = new JPanel(new GridLayout(5, 2, 5, 5));
 
     formPanel.add(new JLabel("Select Event:"));
@@ -84,7 +84,7 @@ public class EditEventDialog extends JDialog {
     scopePanel.add(seriesRadio);
     formPanel.add(scopePanel);
 
-    // Button panel
+
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     JButton saveButton = new JButton("Save");
     saveButton.addActionListener(e -> {

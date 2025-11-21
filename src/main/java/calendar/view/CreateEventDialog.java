@@ -45,7 +45,7 @@ public class CreateEventDialog extends JDialog {
     setSize(450, 350);
     setLocationRelativeTo(getParent());
 
-    // Form panel
+
     JPanel formPanel = new JPanel(new GridLayout(7, 2, 5, 5));
 
     formPanel.add(new JLabel("Subject:"));
@@ -85,7 +85,7 @@ public class CreateEventDialog extends JDialog {
     descriptionField = new JTextField(20);
     formPanel.add(descriptionField);
 
-    // Button panel
+
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     JButton createButton = new JButton("Create");
     createButton.addActionListener(e -> {

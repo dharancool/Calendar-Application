@@ -1,4 +1,3 @@
-
 import calendar.controller.CalendarController;
 import calendar.controller.GuiController;
 import calendar.controller.IcalendarController;
@@ -25,7 +24,27 @@ public class CalendarRunner {
    */
   public static void main(String[] args) {
     int exitCode = run(args);
-    System.exit(exitCode);
+
+    // For GUI mode (no args or --mode gui), don't call System.exit
+    // This keeps the JVM running and allows the Swing EDT to keep the window open
+    if (args.length > 0 && !isGuiMode(args)) {
+      System.exit(exitCode);
+    }
+    // For GUI mode, the main thread will continue running until user closes the window
+  }
+
+  /**
+   * Helper to check if arguments indicate GUI mode.
+   */
+  private static boolean isGuiMode(String[] args) {
+    if (args.length == 0) {
+      return true;
+    }
+    if (args.length >= 2 && args[0].equalsIgnoreCase("--mode")
+        && args[1].equalsIgnoreCase("gui")) {
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -108,6 +127,7 @@ public class CalendarRunner {
    */
   private static int runGuiMode() {
     try {
+      // This allows the main thread to return without killing the application
       SwingUtilities.invokeLater(() -> {
         try {
           IcalendarManager calendarManager = new CalendarManager();
@@ -117,11 +137,17 @@ public class CalendarRunner {
 
           controller.setView(view);
           controller.start();  // Calls view.display() → setVisible(true)
+
+          System.out.println("GUI window launched successfully");
         } catch (Exception e) {
           System.err.println("Failed to start GUI: " + e.getMessage());
           e.printStackTrace();
+          System.exit(1);
         }
       });
+
+      // Return immediately - EDT will keep running the GUI
+      // Main thread returns but doesn't call System.exit(0) for GUI mode
       return 0;
 
     } catch (Exception e) {

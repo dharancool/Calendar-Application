@@ -55,7 +55,7 @@ public class CalendarGuiView extends JFrame {
     this.controller = controller;
     this.currentMonth = YearMonth.now();
     this.selectedDate = LocalDate.now();
-    this.activeCalendarColor = "#3B82F6"; // Default blue
+    this.activeCalendarColor = "#3B82F6";
 
     setupFrame();
     createMenuBar();
@@ -79,9 +79,6 @@ public class CalendarGuiView extends JFrame {
    */
   private void createMenuBar() {
 
-
-    // Calendar menu
-
     JMenuItem createCalendarItem = new JMenuItem("Create New Calendar");
     createCalendarItem.addActionListener(e -> showCreateCalendarDialog());
     JMenuItem switchCalendarItem = new JMenuItem("Switch Calendar");
@@ -97,7 +94,7 @@ public class CalendarGuiView extends JFrame {
     calendarMenu.addSeparator();
     calendarMenu.add(exportItem);
 
-    // Event menu
+
     JMenu eventMenu = new JMenu("Event");
     JMenuItem createEventItem = new JMenuItem("Create Event");
     createEventItem.addActionListener(e -> showCreateEventDialog());
@@ -119,20 +116,20 @@ public class CalendarGuiView extends JFrame {
     JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
     mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-    // Top panel with active calendar indicator
+
     JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
     activeCalendarLabel = new JLabel("Active Calendar: None");
     activeCalendarLabel.setFont(new Font("Arial", Font.BOLD, 14));
     topPanel.add(activeCalendarLabel);
 
-    // Navigation panel
 
 
-    // Month view (calendar grid)
+
+
     monthViewPanel = new JPanel(new GridLayout(7, 7, 5, 5));
     monthViewPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-    // Right panel for events
+
     JPanel rightPanel = new JPanel(new BorderLayout());
     rightPanel.setPreferredSize(new Dimension(300, 0));
     rightPanel.setBorder(BorderFactory.createTitledBorder("Events on Selected Day"));
@@ -152,13 +149,13 @@ public class CalendarGuiView extends JFrame {
 
     rightPanel.add(eventButtonPanel, BorderLayout.SOUTH);
 
-    // CENTER container that holds navigation + month grid
+
     JPanel centerPanel = new JPanel(new BorderLayout());
     JPanel navigationPanel = createNavigationPanel();
     centerPanel.add(navigationPanel, BorderLayout.NORTH);
     centerPanel.add(monthViewPanel, BorderLayout.CENTER);
 
-    // Assemble everything
+
     mainPanel.add(topPanel, BorderLayout.NORTH);
     mainPanel.add(centerPanel, BorderLayout.CENTER);
     mainPanel.add(rightPanel, BorderLayout.EAST);
@@ -166,13 +163,10 @@ public class CalendarGuiView extends JFrame {
     add(mainPanel);
   }
 
-
   /**
    * Creates the navigation panel for month traversal.
    */
   private JPanel createNavigationPanel() {
-
-
     JButton prevButton = new JButton("<< Previous");
     prevButton.addActionListener(e -> {
       currentMonth = currentMonth.minusMonths(1);
@@ -212,11 +206,11 @@ public class CalendarGuiView extends JFrame {
   public void updateMonthView() {
     monthViewPanel.removeAll();
 
-    // Update month/year label
+
     String monthName = currentMonth.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     monthYearLabel.setText(monthName + " " + currentMonth.getYear());
 
-    // Add day headers
+
     String[] dayHeaders = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
     for (String day : dayHeaders) {
       JLabel label = new JLabel(day, SwingConstants.CENTER);
@@ -225,19 +219,19 @@ public class CalendarGuiView extends JFrame {
       monthViewPanel.add(label);
     }
 
-    // Get first day of month and number of days
+
     LocalDate firstOfMonth = currentMonth.atDay(1);
     int daysInMonth = currentMonth.lengthOfMonth();
-    int dayOfWeek = firstOfMonth.getDayOfWeek().getValue() % 7; // Convert to 0=Sunday
+    int dayOfWeek = firstOfMonth.getDayOfWeek().getValue() % 7;
 
-    // Add empty cells for days before month starts
+
     for (int i = 0; i < dayOfWeek; i++) {
       JPanel emptyPanel = new JPanel();
       emptyPanel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
       monthViewPanel.add(emptyPanel);
     }
 
-    // Add day cells
+
     for (int day = 1; day <= daysInMonth; day++) {
       LocalDate date = currentMonth.atDay(day);
       JPanel dayPanel = createDayPanel(date);
@@ -255,7 +249,7 @@ public class CalendarGuiView extends JFrame {
     JPanel panel = new JPanel(new BorderLayout());
     panel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 
-    // Highlight selected date
+
     if (date.equals(selectedDate)) {
       panel.setBackground(new Color(220, 240, 255));
       panel.setBorder(BorderFactory.createLineBorder(Color.BLUE, 2));
@@ -265,13 +259,13 @@ public class CalendarGuiView extends JFrame {
       panel.setBackground(Color.WHITE);
     }
 
-    // Day number label
+
     JLabel dayLabel = new JLabel(String.valueOf(date.getDayOfMonth()));
     dayLabel.setHorizontalAlignment(SwingConstants.CENTER);
     dayLabel.setFont(new Font("Arial", Font.PLAIN, 14));
     panel.add(dayLabel, BorderLayout.NORTH);
 
-    // Event indicator
+
     int eventCount = controller.getEventCountForDate(date);
     if (eventCount > 0) {
       JLabel eventLabel = new JLabel(eventCount + " event(s)", SwingConstants.CENTER);
@@ -280,7 +274,7 @@ public class CalendarGuiView extends JFrame {
       panel.add(eventLabel, BorderLayout.CENTER);
     }
 
-    // Make clickable
+
     panel.addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
@@ -550,8 +544,8 @@ public class CalendarGuiView extends JFrame {
    * Displays the GUI.
    */
   public void display() {
-    SwingUtilities.invokeLater(() -> {
-      setVisible(true);
-    });
+    setVisible(true);
+    toFront();
+    requestFocus();
   }
 }

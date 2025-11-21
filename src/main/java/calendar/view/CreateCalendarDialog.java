@@ -36,7 +36,7 @@ public class CreateCalendarDialog extends JDialog {
     setSize(400, 200);
     setLocationRelativeTo(getParent());
 
-    // Form panel
+
     JPanel formPanel = new JPanel(new GridLayout(2, 2, 5, 5));
 
     formPanel.add(new JLabel("Calendar Name:"));
@@ -60,7 +60,7 @@ public class CreateCalendarDialog extends JDialog {
     timezoneCombo.setEditable(true);
     formPanel.add(timezoneCombo);
 
-    // Button panel
+
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     JButton createButton = new JButton("Create");
     createButton.addActionListener(e -> {
