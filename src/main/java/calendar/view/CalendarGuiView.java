@@ -364,6 +364,13 @@ public class CalendarGuiView extends JFrame {
       panel.add(locationLabel);
     }
 
+    if (event.getDescription() != null && !event.getDescription().isEmpty()) {
+      JLabel descriptionLabel = new JLabel("Description: " + event.getDescription());
+      descriptionLabel.setFont(new Font("Arial", Font.PLAIN, 10));
+      descriptionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+      panel.add(descriptionLabel);
+    }
+
     return panel;
   }
 
@@ -516,7 +523,8 @@ public class CalendarGuiView extends JFrame {
         options[0]);
 
     if (choice != -1) {
-      String filename = JOptionPane.showInputDialog(this, "Enter filename:");
+      String filename = JOptionPane.showInputDialog(this,
+          "Enter filename:");
       if (filename != null && !filename.trim().isEmpty()) {
         String format = (choice == 0) ? "csv" : "ical";
         controller.handleExport(filename, format);

@@ -70,7 +70,7 @@ tasks.withType(Checkstyle) {
     }
 }
 
-// PIT Mutation Testing Configuration
+
 pitest {
     targetClasses = ['calendar.**']
     targetTests = ['*']
