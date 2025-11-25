@@ -115,7 +115,6 @@ public class HeadlessViewTest {
   public void testGetCommandReturnsNullAfterAllCommands() {
     String cmd;
     while ((cmd = view.getCommand()) != null) {
-      // consume all commands
     }
     assertNull(view.getCommand());
   }

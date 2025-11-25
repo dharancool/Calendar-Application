@@ -46,10 +46,8 @@ public class CreateEventCommandTest {
    */
   @After
   public void tearDown() {
-    // Clean up any test files created
-  }
 
-  // ==================== Single Event Tests ====================
+  }
 
   @Test
   public void testCreateSingleEventSuccess() {
@@ -98,19 +96,14 @@ public class CreateEventCommandTest {
 
   @Test
   public void testCreateSingleEventEndBeforeStartShowsError() {
-    // When end time is before start time, the model/command should reject it
     String command = "create event Meeting from 2025-05-05T14:00 to 2025-05-05T10:00";
     CreateEventCommand cmd = new CreateEventCommand(context, command);
 
     cmd.execute();
 
-    // The event should NOT be created since end is before start
-    // Either there's an error message or the event list is empty
     List<Ievent> events = manager.getActiveCalendar().getAllEvents();
     assertTrue(events.isEmpty() || !view.getLastError().isEmpty());
   }
-
-  // ==================== All-Day Event Tests ====================
 
   @Test
   public void testCreateAllDayEventSuccess() {
@@ -146,8 +139,6 @@ public class CreateEventCommandTest {
 
     assertTrue(view.getLastError().contains("Failed to create event"));
   }
-
-  // ==================== Event Series Tests ====================
 
   @Test
   public void testCreateEventSeriesForOccurrences() {
@@ -215,8 +206,6 @@ public class CreateEventCommandTest {
     assertFalse(view.getLastError().isEmpty());
   }
 
-  // ==================== All-Day Event Series Tests ====================
-
   @Test
   public void testCreateAllDayEventSeriesForOccurrences() {
     String command = "create event \"Weekly Holiday\" on 2025-05-05 repeats MW for 4 times";
@@ -241,8 +230,6 @@ public class CreateEventCommandTest {
     List<Ievent> events = manager.getActiveCalendar().getAllEvents();
     assertFalse(events.isEmpty());
   }
-
-  // ==================== Edge Cases ====================
 
   @Test
   public void testCreateEventWithSpecialCharactersInSubject() {
@@ -278,8 +265,6 @@ public class CreateEventCommandTest {
     assertNotNull(description);
     assertTrue(description.contains("Create event"));
   }
-
-  // ==================== Test View Implementation ====================
 
   private static class TestView implements IcalendarView {
     private final List<String> messages = new ArrayList<>();

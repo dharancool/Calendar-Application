@@ -86,8 +86,6 @@ public class MultiCalendarIntegrationTest {
     view.addCommand("exit");
 
     controller.start();
-
-    // Fixed: Use "personal" (the actual default calendar name)
     assertEquals(1, manager.getCalendar("personal").getAllEvents().size());
     assertEquals(1, manager.getCalendar("Work").getAllEvents().size());
   }
@@ -117,8 +115,6 @@ public class MultiCalendarIntegrationTest {
     view.addCommand("exit");
 
     controller.start();
-
-    // Fixed: Use "personal" instead of "default"
     assertEquals(3, manager.getCalendar("personal").getAllEvents().size());
     assertEquals(3, manager.getCalendar("Archive").getAllEvents().size());
   }
@@ -251,7 +247,6 @@ public class MultiCalendarIntegrationTest {
 
     controller.start();
 
-    // Fixed: Use "personal" instead of "default"
     assertEquals(5, manager.getCalendar("personal").getAllEvents().size());
     assertTrue(manager.getCalendar("Weekly").getAllEvents().size() >= 5);
   }
@@ -271,7 +266,6 @@ public class MultiCalendarIntegrationTest {
     assertTrue(output.contains("Meeting2"));
   }
 
-  // Test view implementation
   private static class TestView implements IcalendarView {
     private final List<String> commands = new ArrayList<>();
     private final List<String> messages = new ArrayList<>();

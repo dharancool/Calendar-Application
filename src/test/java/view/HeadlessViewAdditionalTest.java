@@ -75,15 +75,13 @@ public class HeadlessViewAdditionalTest {
     assertEquals("only one", view.getCommand());
     assertEquals("exit", view.getCommand());
     assertNull(view.getCommand());
-    assertNull(view.getCommand()); // Multiple calls should return null
+    assertNull(view.getCommand());
   }
 
   @Test(expected = IllegalArgumentException.class)
   public void testGetCommandWithEmptyFile() throws IOException {
     tempFile = Files.createTempFile("test_empty", ".txt");
     Files.writeString(tempFile, "");
-
-    // Should throw IllegalArgumentException because file is empty
     new HeadlessView(tempFile.toString());
   }
 
@@ -91,8 +89,6 @@ public class HeadlessViewAdditionalTest {
   public void testGetCommandWithOnlyWhitespace() throws IOException {
     tempFile = Files.createTempFile("test_whitespace", ".txt");
     Files.writeString(tempFile, "   \n\t\n  \n");
-
-    // Should throw IllegalArgumentException because no valid commands (empty lines are skipped)
     new HeadlessView(tempFile.toString());
   }
 
@@ -105,8 +101,6 @@ public class HeadlessViewAdditionalTest {
         + "exit\n");
 
     HeadlessView view = new HeadlessView(tempFile.toString());
-
-    // Empty lines are skipped
     assertEquals("create calendar --name Test --timezone UTC", view.getCommand());
     assertEquals("use calendar --name Test", view.getCommand());
     assertEquals("exit", view.getCommand());
@@ -250,8 +244,6 @@ public class HeadlessViewAdditionalTest {
   public void testConstructorWithoutExitCommand() throws IOException {
     tempFile = Files.createTempFile("test_no_exit", ".txt");
     Files.writeString(tempFile, "command1\ncommand2\n");
-
-    // Should throw because file doesn't end with 'exit'
     new HeadlessView(tempFile.toString());
   }
 

@@ -170,7 +170,7 @@ public class InteractiveViewTest {
     InteractiveView view = new InteractiveView();
     view.displayMessage("");
 
-    // Should handle empty message gracefully - just adds a newline
+
     assertNotNull(outContent.toString());
   }
 
@@ -178,16 +178,12 @@ public class InteractiveViewTest {
   public void testDisplayErrorEmptyString() {
     InteractiveView view = new InteractiveView();
     view.displayError("");
-
-    // Should handle empty error gracefully
     assertTrue(errContent.toString().contains("ERROR:"));
   }
 
   @Test
   public void testViewConstructorInitialization() {
     InteractiveView view = new InteractiveView();
-
-    // View should be instantiated without throwing
     assertNotNull(view);
   }
 
@@ -198,8 +194,6 @@ public class InteractiveViewTest {
 
     InteractiveView view = new InteractiveView();
     view.getCommand();
-
-    // The view displays "> " prompt
     assertTrue(outContent.toString().contains("> "));
   }
 }

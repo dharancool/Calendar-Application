@@ -34,7 +34,6 @@ public class CalendarExportTest {
    */
   @Before
   public void setUp() {
-    // Calendar constructor takes (String name, String timezone)
     calendar = new Calendar("TestCalendar", "America/New_York");
   }
 
@@ -43,7 +42,6 @@ public class CalendarExportTest {
    */
   @After
   public void tearDown() {
-    // Clean up test files
     String[] filesToDelete = {
         "test_export.csv", "test_export.ical", "test_export.ics",
         "test_auto_csv.csv", "test_auto_ical.ical", "test_auto_ics.ics",
@@ -55,8 +53,6 @@ public class CalendarExportTest {
       new File(file).delete();
     }
   }
-
-  // ==================== exportToIcal Tests ====================
 
   @Test
   public void testExportToIcalSuccess() throws Exception {
@@ -126,8 +122,6 @@ public class CalendarExportTest {
     assertTrue(content.contains("SUMMARY:All Day"));
   }
 
-  // ==================== export(String) Auto-Detection Tests ====================
-
   @Test
   public void testExportAutoDetectCsv() throws Exception {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
@@ -167,8 +161,6 @@ public class CalendarExportTest {
     assertTrue(content.contains("SUMMARY:Auto ICS"));
   }
 
-  // ==================== export with ExportFormat Tests ====================
-
   @Test
   public void testExportWithExportFormatCsv() throws Exception {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
@@ -195,7 +187,6 @@ public class CalendarExportTest {
 
   @Test
   public void testExportWithDifferentTimezone() throws Exception {
-    // Create a calendar with Tokyo timezone - constructor takes (String name, String timezone)
     Calendar tokyoCalendar = new Calendar("TokyoCal", "Asia/Tokyo");
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TOKYO_ZONE);
     tokyoCalendar.addEvent(new Event("Tokyo Event", start));
@@ -206,8 +197,6 @@ public class CalendarExportTest {
     String content = Files.readString(Paths.get(path));
     assertTrue(content.contains("X-WR-TIMEZONE:Asia/Tokyo"));
   }
-
-  // ==================== exportToCsv Additional Tests ====================
 
   @Test
   public void testExportToCsvWithSpecialCharacters() throws Exception {
@@ -221,7 +210,6 @@ public class CalendarExportTest {
 
     assertTrue(new File(path).exists());
     String content = Files.readString(Paths.get(path));
-    // CSV should properly escape quotes and commas
     assertTrue(content.contains("\""));
   }
 
@@ -235,7 +223,7 @@ public class CalendarExportTest {
 
     String content = Files.readString(Paths.get(path));
     assertTrue(content.contains("All Day Event"));
-    assertTrue(content.contains("True")); // All Day Event column
+    assertTrue(content.contains("True"));
   }
 
   @Test
@@ -251,7 +239,6 @@ public class CalendarExportTest {
     assertTrue(new File(path).exists());
     String content = Files.readString(Paths.get(path));
     assertTrue(content.contains("Private Meeting"));
-    // The last column should be True for private
     assertTrue(content.contains("True"));
   }
 
@@ -259,7 +246,6 @@ public class CalendarExportTest {
   public void testExportToCsvWithNullFields() throws Exception {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
     Event event = new Event("Simple Event", start);
-    // Leave description, location, endDateTime as null
     calendar.addEvent(event);
 
     String path = calendar.exportToCsv("test_export.csv");
@@ -267,10 +253,8 @@ public class CalendarExportTest {
     assertTrue(new File(path).exists());
     String content = Files.readString(Paths.get(path));
     assertTrue(content.contains("Simple Event"));
-    assertTrue(content.contains(",,")); // Empty fields
+    assertTrue(content.contains(",,"));
   }
-
-  // ==================== Error Cases ====================
 
   @Test
   public void testExportToInvalidPath() {
@@ -281,7 +265,6 @@ public class CalendarExportTest {
       calendar.exportToCsv("/nonexistent/path/that/does/not/exist/file.csv");
       fail("Should throw exception for invalid path");
     } catch (Exception e) {
-      // Expected - either IOException or wrapped exception
       assertTrue(e.getMessage() != null);
     }
   }
@@ -292,7 +275,6 @@ public class CalendarExportTest {
 
     assertTrue(new File(path).exists());
     String content = Files.readString(Paths.get(path));
-    // Should have header but no data rows
     assertTrue(content.contains("Subject,Start Date"));
   }
 }

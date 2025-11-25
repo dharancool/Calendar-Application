@@ -1537,8 +1537,6 @@ public class CalendarControllerTest {
     assertFalse("Expected an error for malformed date format", v.getLastError().isEmpty());
   }
 
-
-  // Test for line 25: Invalid export syntax (missing filename)
   @Test
   public void testParseInvalidSyntaxNoFilename() {
     try {
@@ -1549,7 +1547,6 @@ public class CalendarControllerTest {
     }
   }
 
-  // Test for line 25: Invalid export syntax (malformed command)
   @Test
   public void testParseInvalidSyntaxMalformed() {
     try {
@@ -1560,7 +1557,6 @@ public class CalendarControllerTest {
     }
   }
 
-  // Test for line 25: Invalid export syntax (empty command)
   @Test
   public void testParseInvalidSyntaxEmpty() {
     try {
@@ -1571,26 +1567,20 @@ public class CalendarControllerTest {
     }
   }
 
-  // Test for line 45: Unknown file format exception
   @Test
   public void testExecuteUnknownFileFormat() {
-    // Add an event to export
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
     Event event = new Event("Test Event", start);
     model.getActiveCalendar().addEvent(event);
-
-    // Test with unsupported file extension
     ExportCalendarCommand command = ExportCalendarCommand.parse(
         "export cal test_invalid.txt", context);
 
     command.execute();
 
-    // Verify error message was displayed
     assertTrue(view.getLastError().contains("Unknown file format")
         || view.getLastError().contains("Use .csv or .ical extension"));
   }
 
-  // Test for line 45: Unknown file format with .doc extension
   @Test
   public void testExecuteUnknownFileFormatDoc() {
     ExportCalendarCommand command = ExportCalendarCommand.parse(
@@ -1602,7 +1592,6 @@ public class CalendarControllerTest {
         || view.getLastError().contains("Use .csv or .ical extension"));
   }
 
-  // Test for line 45: Unknown file format with .pdf extension
   @Test
   public void testExecuteUnknownFileFormatPdf() {
     ExportCalendarCommand command = ExportCalendarCommand.parse(
@@ -1614,7 +1603,6 @@ public class CalendarControllerTest {
         || view.getLastError().contains("Use .csv or .ical extension"));
   }
 
-  // Test for line 45: Unknown file format with no extension
   @Test
   public void testExecuteUnknownFileFormatNoExtension() {
     ExportCalendarCommand command = ExportCalendarCommand.parse(
@@ -1626,10 +1614,8 @@ public class CalendarControllerTest {
         || view.getLastError().contains("Use .csv or .ical extension"));
   }
 
-  // Test for line 55: Exception during export (catch block)
   @Test
   public void testExecuteExportFailure() {
-    // Create a calendar manager that throws exception on export
     IcalendarManager failingManager = new CalendarManager() {
       @Override
       public Icalendar getActiveCalendar() {
@@ -1658,29 +1644,24 @@ public class CalendarControllerTest {
 
     command.execute();
 
-    // Verify error message contains the exception message
     assertTrue(view.getLastError().contains("Failed to export calendar"));
     assertTrue(view.getLastError().contains("Disk full"));
   }
 
-  // Test for line 55: Exception with invalid path
   @Test
   public void testExecuteExportInvalidPath() {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
     Event event = new Event("Test Event", start);
     model.getActiveCalendar().addEvent(event);
 
-    // Try to export to an invalid path (directory that doesn't exist)
     ExportCalendarCommand command = ExportCalendarCommand.parse(
         "export cal /nonexistent/directory/file.csv", context);
 
     command.execute();
 
-    // Should display error message
     assertTrue(view.getLastError().contains("Failed to export calendar"));
   }
 
-  // Test successful export to .ical format
   @Test
   public void testExecuteSuccessfulIcalExport() {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
@@ -1692,18 +1673,15 @@ public class CalendarControllerTest {
 
     command.execute();
 
-    // Verify success message
     assertTrue(view.getLastMessage().contains("Calendar exported to"));
     assertTrue(view.getLastMessage().contains("test_export.ical"));
   }
 
   @Test
   public void testExecuteSuccessfulIcsExport() {
-    // Initialize the calendar manager and add an event
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
     Event event = new Event("Test Event", start);
 
-    // Use model instead of model
     model.getActiveCalendar().addEvent(event);
 
     ExportCalendarCommand command = ExportCalendarCommand.parse(
@@ -1711,12 +1689,10 @@ public class CalendarControllerTest {
 
     command.execute();
 
-    // Verify success message
     assertTrue(view.getLastMessage().contains("Calendar exported to"));
     assertTrue(view.getLastMessage().contains("test_export.ics"));
   }
 
-  // Test successful export to .csv format
   @Test
   public void testExecuteSuccessfulCsvExport() {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
@@ -1728,12 +1704,10 @@ public class CalendarControllerTest {
 
     command.execute();
 
-    // Verify success message
     assertTrue(view.getLastMessage().contains("Calendar exported to"));
     assertTrue(view.getLastMessage().contains("test_export.csv"));
   }
 
-  // Test case sensitivity for file extensions
   @Test
   public void testExecuteUppercaseIcalExtension() {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
@@ -1745,12 +1719,10 @@ public class CalendarControllerTest {
 
     command.execute();
 
-    // Should handle uppercase extension
     assertTrue(view.getLastMessage().contains("Calendar exported to")
         || view.getLastError().isEmpty());
   }
 
-  // Test case sensitivity for CSV extension
   @Test
   public void testExecuteUppercaseCsvExtension() {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
@@ -1762,7 +1734,6 @@ public class CalendarControllerTest {
 
     command.execute();
 
-    // Should handle uppercase extension
     assertTrue(view.getLastMessage().contains("Calendar exported to")
         || view.getLastError().isEmpty());
   }
@@ -1778,47 +1749,5 @@ public class CalendarControllerTest {
     assertTrue(description.contains("Export calendar"));
     assertTrue(description.contains("myfile.csv"));
   }
-
-
-  /*
-    // Helper test view class
-    private static class TestView implements IcalendarView {
-      private final List<String> messages = new ArrayList<>();
-      private final List<String> errors = new ArrayList<>();
-
-      @Override
-      public void displayMessage(String message) {
-        messages.add(message);
-      }
-
-      @Override
-      public void displayError(String error) {
-        errors.add(error);
-      }
-
-      @Override
-      public String getCommand() {
-        return null;
-      }
-
-      public String getLastMessage() {
-        return messages.isEmpty() ? "" : messages.get(messages.size() - 1);
-      }
-
-      public String getLastError() {
-        return errors.isEmpty() ? "" : errors.get(errors.size() - 1);
-      }
-
-      public List<String> getMessages() {
-        return new ArrayList<>(messages);
-      }
-
-      public List<String> getErrors() {
-        return new ArrayList<>(errors);
-      }
-    }
-  }
-
-   */
 
 }

@@ -24,13 +24,9 @@ public class CalendarRunner {
    */
   public static void main(String[] args) {
     int exitCode = run(args);
-
-    // For GUI mode (no args or --mode gui), don't call System.exit
-    // This keeps the JVM running and allows the Swing EDT to keep the window open
     if (args.length > 0 && !isGuiMode(args)) {
       System.exit(exitCode);
     }
-    // For GUI mode, the main thread will continue running until user closes the window
   }
 
   /**

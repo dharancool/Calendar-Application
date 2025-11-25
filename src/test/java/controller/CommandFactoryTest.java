@@ -40,16 +40,12 @@ public class CommandFactoryTest {
     manager = new CalendarManager();
     view = new TestView();
     Map<String, EventSeries> seriesMap = new HashMap<>();
-
-    // Create a default calendar and set it as active
     manager.createCalendar("Default", TIMEZONE);
     manager.setActiveCalendar("Default");
 
     context = new CommandContext(manager, view, seriesMap);
     factory = new CommandFactory(context);
   }
-
-  // ========== CreateSingleEventCommand Tests ==========
 
   @Test
   public void testCreateSingleEvent() {
@@ -92,8 +88,6 @@ public class CommandFactoryTest {
     }
   }
 
-  // ========== CreateAllDayEventCommand Tests ==========
-
   @Test
   public void testCreateAllDayEvent() {
     IcalendarCommand command = factory.createCommand(
@@ -125,8 +119,6 @@ public class CommandFactoryTest {
       // Expected
     }
   }
-
-  // ========== CreateEventSeriesCommand Tests - FOR pattern ==========
 
   @Test
   public void testCreateEventSeriesForPattern() {
@@ -160,8 +152,6 @@ public class CommandFactoryTest {
     assertEquals(7, manager.getActiveCalendar().getAllEvents().size());
   }
 
-  // ========== CreateEventSeriesCommand Tests - UNTIL pattern ==========
-
   @Test
   public void testCreateEventSeriesUntilPattern() {
     IcalendarCommand command = factory.createCommand(
@@ -183,8 +173,6 @@ public class CommandFactoryTest {
     assertEquals(5, manager.getActiveCalendar().getAllEvents().size());
   }
 
-  // ========== CreateAllDayEventSeriesCommand Tests - FOR pattern ==========
-
   @Test
   public void testCreateAllDayEventSeriesForPattern() {
     IcalendarCommand command = factory.createCommand(
@@ -204,8 +192,6 @@ public class CommandFactoryTest {
     assertEquals(5, manager.getActiveCalendar().getAllEvents().size());
   }
 
-  // ========== CreateAllDayEventSeriesCommand Tests - UNTIL pattern ==========
-
   @Test
   public void testCreateAllDayEventSeriesUntilPattern() {
     IcalendarCommand command = factory.createCommand(
@@ -223,8 +209,6 @@ public class CommandFactoryTest {
     command.execute();
     assertTrue(manager.getActiveCalendar().getAllEvents().size() >= 4);
   }
-
-  // ========== Individual Day Code Tests ==========
 
   @Test
   public void testCreateEventSeriesMonday() {
@@ -296,8 +280,6 @@ public class CommandFactoryTest {
     assertEquals(2, manager.getActiveCalendar().getAllEvents().size());
   }
 
-  // ========== Combined Day Code Tests ==========
-
   @Test
   public void testCreateEventSeriesThursdayAndSaturday() {
     IcalendarCommand command = factory.createCommand(
@@ -318,7 +300,6 @@ public class CommandFactoryTest {
     assertEquals(6, manager.getActiveCalendar().getAllEvents().size());
   }
 
-  // ========== Edge Case Tests ==========
 
   @Test
   public void testCreateEventSeriesVeryLongPattern() {
@@ -348,8 +329,6 @@ public class CommandFactoryTest {
     command.execute();
     assertEquals(7, manager.getActiveCalendar().getAllEvents().size());
   }
-
-  // ========== Calendar Command Tests ==========
 
   @Test
   public void testCreateCalendarCommand() {
@@ -381,12 +360,9 @@ public class CommandFactoryTest {
     assertEquals("Personal", manager.getActiveCalendarName());
   }
 
-  // ========== Copy Command Tests ==========
-
   @Test
   public void testCopyEventCommand() {
     manager.createCalendar("Target", ZoneId.of("America/New_York"));
-    // First create an event
     factory.createCommand(
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00").execute();
 
@@ -414,11 +390,8 @@ public class CommandFactoryTest {
     assertTrue(command.getDescription().contains("Copy events between"));
   }
 
-  // ========== Edit Command Tests ==========
-
   @Test
   public void testEditSingleEventCommand() {
-    // First create an event
     factory.createCommand(
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00").execute();
 
@@ -445,8 +418,6 @@ public class CommandFactoryTest {
     assertEquals("Edit series: Team Sync", command.getDescription());
   }
 
-  // ========== Print Command Tests ==========
-
   @Test
   public void testPrintEventsOnDateCommand() {
     IcalendarCommand command = factory.createCommand(
@@ -462,8 +433,6 @@ public class CommandFactoryTest {
     assertNotNull(command);
     assertTrue(command.getDescription().contains("Print events from"));
   }
-
-  // ========== Export Command Tests ==========
 
   @Test
   public void testExportCalendarCommandCsv() {
@@ -489,8 +458,6 @@ public class CommandFactoryTest {
     assertTrue(command.getDescription().contains("Export calendar"));
   }
 
-  // ========== Show Status Command Tests ==========
-
   @Test
   public void testShowStatusCommand() {
     IcalendarCommand command = factory.createCommand(
@@ -498,8 +465,6 @@ public class CommandFactoryTest {
     assertNotNull(command);
     assertTrue(command.getDescription().contains("Show status"));
   }
-
-  // ========== Invalid Command Tests ==========
 
   @Test
   public void testInvalidCommand() {
@@ -541,8 +506,6 @@ public class CommandFactoryTest {
     }
   }
 
-  // ========== Date/Time Format Error Tests ==========
-
   @Test
   public void testCreateEventWithInvalidDateFormat() {
     try {
@@ -565,15 +528,11 @@ public class CommandFactoryTest {
     }
   }
 
-  // ========== Parser Priority Tests ==========
-
   @Test
   public void testCopyEventCommandPriority() {
     manager.createCalendar("Target", ZoneId.of("America/New_York"));
     factory.createCommand(
         "create event Meeting from 2025-05-05T10:00 to 2025-05-05T11:00").execute();
-
-    // This should match "copy event" not "copy events"
     IcalendarCommand command = factory.createCommand(
         "copy event Meeting on 2025-05-05T10:00 --target Target to 2025-05-06T10:00");
     assertNotNull(command);

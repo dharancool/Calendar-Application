@@ -95,7 +95,6 @@ public class CalendarRunnerTest {
   public void testRunGuiModeNoArgs() {
     String[] args = {};
     CalendarRunner.run(args);
-    // Should not have error output for GUI mode
     String output = outContent.toString();
     assertFalse("Should not have error for GUI mode",
         output.contains("Invalid command-line arguments"));
@@ -109,7 +108,6 @@ public class CalendarRunnerTest {
     CalendarRunner.run(args);
 
     String output = outContent.toString();
-    // Should execute without error
     assertFalse("Should not show invalid arguments error",
         output.contains("Invalid command-line arguments"));
   }
@@ -175,7 +173,6 @@ public class CalendarRunnerTest {
     CalendarRunner.run(args);
 
     String output = outContent.toString() + errContent.toString();
-    // Should handle case sensitivity appropriately
     assertTrue("Should either work or show error message", output.length() > 0);
   }
 
@@ -196,7 +193,6 @@ public class CalendarRunnerTest {
     CalendarRunner.run(args);
 
     String output = outContent.toString() + errContent.toString();
-    // Should handle null gracefully
     assertTrue("Should produce some output or error", output.length() > 0);
   }
 
@@ -228,8 +224,6 @@ public class CalendarRunnerTest {
     String[] args = {"--mode", "headless", scriptFile.getName()};
 
     CalendarRunner.run(args);
-
-    // Should attempt to find file (may succeed or fail depending on working directory)
     String output = outContent.toString() + errContent.toString();
     assertTrue("Should produce some output", output.length() >= 0);
   }
@@ -245,7 +239,6 @@ public class CalendarRunnerTest {
     CalendarRunner.run(args);
 
     String output = outContent.toString();
-    // Should execute multiple commands
     assertFalse("Should not show invalid arguments error",
         output.contains("Invalid command-line arguments"));
   }
@@ -260,7 +253,6 @@ public class CalendarRunnerTest {
     CalendarRunner.run(args);
 
     String output = outContent.toString() + errContent.toString();
-    // Should show error for invalid command but not crash
     assertTrue("Should produce output", output.length() > 0);
   }
 
@@ -283,10 +275,6 @@ public class CalendarRunnerTest {
     assertFalse("Should handle different path separators",
         output.contains("Invalid command-line arguments"));
   }
-
-  // ========================================================================
-  // TESTS FOR isGuiMode() METHOD - Target: Improve from 92% to 100%
-  // ========================================================================
 
   @Test
   public void testIsGuiModeEmptyArray() {
@@ -359,16 +347,10 @@ public class CalendarRunnerTest {
         CalendarRunner.isGuiMode(args));
   }
 
-  // ========================================================================
-  // TESTS FOR run() METHOD - Target: Improve from 77% to 95%+
-  // ========================================================================
-
   @Test
   public void testRunNoArgsReturnsZero() {
     String[] args = {};
     int exitCode = CalendarRunner.run(args);
-
-    // GUI mode should return 0
     assertEquals("GUI mode should return exit code 0", 0, exitCode);
   }
 
@@ -443,7 +425,6 @@ public class CalendarRunnerTest {
 
   @Test
   public void testRunHeadlessWithDirectory() throws IOException {
-    // Create a temporary directory (not a file)
     File tempDir =
         new File(System.getProperty("java.io.tmpdir"), "test_dir_" + System.currentTimeMillis());
     tempDir.mkdir();
@@ -467,25 +448,13 @@ public class CalendarRunnerTest {
     String[] args = {"--mode", "gui", "extra1", "extra2"};
 
     int exitCode = CalendarRunner.run(args);
-
-    // Should still work and ignore extra args
     assertEquals("GUI mode with extra args should return 0", 0, exitCode);
   }
 
-  // ========================================================================
-  // TESTS FOR main() METHOD - Target: Improve from 0% to 90%+
-  // ========================================================================
-
   @Test
   public void testMainNoArgsDoesNotExit() {
-    // GUI mode should not call System.exit
     String[] args = {};
-
-    // This should complete without throwing SecurityException
-    // (We can't easily test System.exit prevention, but we can verify no exception)
     CalendarRunner.main(args);
-
-    // If we get here, main() didn't crash
     assertTrue("Main should complete for GUI mode", true);
   }
 
@@ -495,13 +464,8 @@ public class CalendarRunnerTest {
 
     CalendarRunner.main(args);
 
-    // Should complete without issues
     assertTrue("Main should complete for explicit GUI mode", true);
   }
-
-  // ========================================================================
-  // TESTS FOR printUsage() METHOD
-  // ========================================================================
 
   @Test
   public void testPrintUsageContainsAllModes() {
@@ -534,18 +498,11 @@ public class CalendarRunnerTest {
         output.contains("file") || output.contains("command"));
   }
 
-  // ========================================================================
-  // EDGE CASE TESTS FOR BETTER COVERAGE
-  // ========================================================================
-
   @Test
   public void testRunNullElementInArgs() {
-    // This tests robustness when args array contains null
     String[] args = {"--mode", null};
 
     int exitCode = CalendarRunner.run(args);
-
-    // Should handle gracefully and return error
     assertEquals("Null element should return error code", 1, exitCode);
   }
 
@@ -591,8 +548,6 @@ public class CalendarRunnerTest {
 
     int exitCode = CalendarRunner.run(args);
 
-    // Should handle comments gracefully (might error on invalid command)
-    // This tests that the code executes without crashing
     assertTrue("Script should execute", exitCode == 0 || exitCode == 1);
   }
 
@@ -605,7 +560,6 @@ public class CalendarRunnerTest {
 
   @Test
   public void testRunExceptionHandling() {
-    // Test that exceptions are caught and return error code
     String[] args = {"--mode", "headless", "/invalid/path/that/does/not/exist.txt"};
 
     int exitCode = CalendarRunner.run(args);
@@ -625,18 +579,13 @@ public class CalendarRunnerTest {
 
   @Test
   public void testMainSystemExitBehaviorGuiMode() {
-    // GUI mode should NOT call System.exit
-    // This is verified by main() completing without exception
     String[] args = {};
     CalendarRunner.main(args);
-
-    // If we reach here, System.exit was not called (or was prevented)
     assertTrue("GUI mode should not call System.exit", true);
   }
 
   @Test
   public void testRunValidateErrorCodes() {
-    // Test that error conditions return 1
     String[] invalidMode = {"--mode", "invalid"};
     assertEquals("Invalid mode should return 1", 1, CalendarRunner.run(invalidMode));
 

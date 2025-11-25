@@ -32,8 +32,6 @@ public class CommandFactory {
     this.context = context;
     this.parsers = new ArrayList<>();
 
-    // Register all parsers in order of specificity (more specific first)
-    // Multi-calendar commands
     parsers.add(createParser(
         cmd -> cmd.startsWith("create calendar "),
         (cmd, ctx) -> CreateCalendarCommand.parse(cmd, ctx)));
@@ -46,7 +44,6 @@ public class CommandFactory {
         cmd -> cmd.startsWith("use calendar "),
         (cmd, ctx) -> UseCalendarCommand.parse(cmd, ctx)));
 
-    // Copy commands (check for "on" to distinguish from "between")
     parsers.add(createParser(
         cmd -> cmd.startsWith("copy event ") && cmd.contains(" on "),
         (cmd, ctx) -> CopyEventCommand.parse(cmd, ctx)));
@@ -59,7 +56,6 @@ public class CommandFactory {
         cmd -> cmd.startsWith("copy events between "),
         (cmd, ctx) -> CopyEventsBetweenCommand.parse(cmd, ctx)));
 
-    // Event management commands
     parsers.add(new CreateEventParser());
     parsers.add(new EditEventParser());
     parsers.add(new PrintEventsParser());

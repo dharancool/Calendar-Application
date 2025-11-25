@@ -53,7 +53,6 @@ public class GuiController {
    * Starts the GUI controller.
    */
   public void start() {
-    // Initialize with a default calendar if none exists
     if (!hasActiveCalendar()) {
       try {
         ZoneId systemTimezone = ZoneId.systemDefault();
@@ -70,7 +69,7 @@ public class GuiController {
   /**
    * Handles create calendar request from GUI.
    *
-   * @param name the calendar name
+   * @param name     the calendar name
    * @param timezone the timezone string
    */
   public void handleCreateCalendar(String name, String timezone) {
@@ -109,8 +108,8 @@ public class GuiController {
    * Handles edit calendar request from GUI.
    *
    * @param currentName the current calendar name
-   * @param property the property to edit (name or timezone)
-   * @param value the new value
+   * @param property    the property to edit (name or timezone)
+   * @param value       the new value
    */
   public void handleEditCalendar(String currentName, String property, String value) {
     try {
@@ -202,7 +201,7 @@ public class GuiController {
       ZonedDateTime start = ZonedDateTime.of(date, startTime, timezone);
       ZonedDateTime end = ZonedDateTime.of(date, endTime, timezone);
 
-      // Parse repeat days
+
       String repeatDaysStr = data.get("repeatDays");
       if (repeatDaysStr == null || repeatDaysStr.isEmpty()) {
         throw new IllegalArgumentException("At least one repeat day must be selected");
@@ -210,7 +209,7 @@ public class GuiController {
 
       Set<DayOfWeek> repeatDays = parseRepeatDays(repeatDaysStr);
 
-      // Create event series
+
       String seriesId = UUID.randomUUID().toString();
       EventSeries series = new EventSeries(seriesId, repeatDays);
 
@@ -224,7 +223,7 @@ public class GuiController {
         events = series.generateEvents(subject, start, end, -1, endDate);
       }
 
-      // Set location and description for all events
+
       String location = data.get("location");
       String description = data.get("description");
       for (Ievent event : events) {
@@ -300,13 +299,13 @@ public class GuiController {
       String scope = (String) editData.get("scope");
 
       if ("single".equals(scope)) {
-        // Edit single event
+
         updateEventProperty(event, property, value, timezone);
         view.updateMonthView();
         view.updateEventList();
         view.showMessage("Event updated successfully");
       } else if ("future".equals(scope) || "series".equals(scope)) {
-        // Edit series - find all events with same seriesId
+
         String seriesId = event.getSeriesId();
         if (seriesId == null) {
           throw new IllegalArgumentException("Event is not part of a series");
@@ -373,7 +372,7 @@ public class GuiController {
    * Handles export calendar request from GUI.
    *
    * @param filename the filename to export to
-   * @param format the format (csv or ical)
+   * @param format   the format (csv or ical)
    */
   public void handleExport(String filename, String format) {
     try {
@@ -383,7 +382,6 @@ public class GuiController {
 
       ExportFormat exportFormat;
 
-      // Convert string → enum safely
       if ("csv".equalsIgnoreCase(format)) {
         exportFormat = ExportFormat.CSV;
         filename = filename.endsWith(".csv") ? filename : filename + ".csv";
@@ -392,7 +390,7 @@ public class GuiController {
         filename = filename.endsWith(".ical") ? filename : filename + ".ical";
       }
 
-      // Core export call
+
       String fullPath = calendar.export(filename, exportFormat, tz);
 
       view.showMessage("Calendar exported to: " + fullPath);
