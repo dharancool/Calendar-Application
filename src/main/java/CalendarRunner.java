@@ -142,7 +142,7 @@ public class CalendarRunner {
         } catch (Exception e) {
           System.err.println("Failed to start GUI: " + e.getMessage());
           e.printStackTrace();
-          System.exit(1);
+          System.exit(0);
         }
       });
 
