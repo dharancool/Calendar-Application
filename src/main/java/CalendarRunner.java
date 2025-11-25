@@ -36,7 +36,7 @@ public class CalendarRunner {
   /**
    * Helper to check if arguments indicate GUI mode.
    */
-  private static boolean isGuiMode(String[] args) {
+  static boolean isGuiMode(String[] args) {
     if (args.length == 0) {
       return true;
     }
@@ -160,7 +160,7 @@ public class CalendarRunner {
   /**
    * Prints usage information.
    */
-  private static void printUsage() {
+  static void printUsage() {
     System.err.println("Usage:");
     System.err.println("  java -jar calendar.jar");
     System.err.println("    Starts the GUI mode (default)");

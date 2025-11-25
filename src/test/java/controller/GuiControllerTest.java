@@ -38,6 +38,492 @@ public class GuiControllerTest {
     controller.setView(mockView);
   }
 
+
+  @Test
+  public void testHandleCreateRecurringEventWithCount() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Weekly Meeting");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "MW");  // Monday and Wednesday
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "5");  // 5 occurrences
+    recurringData.put("location", "Conference Room");
+    recurringData.put("description", "Team standup");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("Recurring event created"));
+    assertTrue("Should show occurrence count",
+        mockView.lastMessage.contains("occurrences"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventWithEndDate() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Daily Standup");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "09:00");
+    recurringData.put("endTime", "09:15");
+    recurringData.put("repeatDays", "MTWRF");  // Weekdays
+    recurringData.put("repeatType", "endDate");
+    recurringData.put("repeatValue", "2025-05-30");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("Recurring event created"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventNullRepeatDays() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Meeting");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", null);
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "3");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show error for null repeat days",
+        mockView.lastError.contains("At least one repeat day must be selected"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventAllDays() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Daily Task");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "08:00");
+    recurringData.put("endTime", "08:30");
+    recurringData.put("repeatDays", "UMTWRFS");  // All 7 days
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "7");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("Recurring event created"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventWeekendOnly() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Weekend Activity");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "US");  // Sunday and Saturday
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "4");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("Recurring event created"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventInvalidDayCode() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Meeting");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "MXW");  // X is invalid
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "3");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show error for invalid day code",
+        mockView.lastError.contains("Failed to create recurring event"));
+  }
+
+  @Test
+  public void testHandleEditEventSeriesScope() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Weekly Meeting");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "M");
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "3");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    List<Ievent> events = calendarManager.getActiveCalendar().getAllEvents();
+    Ievent firstEvent = events.get(0);
+
+    // Edit entire series
+    Map<String, Object> editData = new HashMap<>();
+    editData.put("event", firstEvent);
+    editData.put("property", "subject");
+    editData.put("value", "Updated Series Meeting");
+    editData.put("scope", "series");
+
+    controller.handleEditEvent(editData);
+
+    assertTrue("Should show success message with count",
+        mockView.lastMessage.contains("event(s) in series"));
+  }
+
+  @Test
+  public void testHandleEditEventFutureScope() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    // Create recurring event first
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Daily Meeting");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "09:00");
+    recurringData.put("endTime", "10:00");
+    recurringData.put("repeatDays", "MTWRF");
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "5");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    List<Ievent> events = calendarManager.getActiveCalendar().getAllEvents();
+    Ievent secondEvent = events.get(1);
+
+    // Edit future events
+    Map<String, Object> editData = new HashMap<>();
+    editData.put("event", secondEvent);
+    editData.put("property", "location");
+    editData.put("value", "New Room");
+    editData.put("scope", "future");
+
+    controller.handleEditEvent(editData);
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("event(s) in series"));
+  }
+
+  @Test
+  public void testHandleEditEventNonSeriesWithSeriesScope() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    // Create regular event (not part of series)
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Single Event");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    Ievent event = calendarManager.getActiveCalendar().getAllEvents().get(0);
+
+    // Try to edit as series
+    Map<String, Object> editData = new HashMap<>();
+    editData.put("event", event);
+    editData.put("property", "subject");
+    editData.put("value", "Updated");
+    editData.put("scope", "series");
+
+    controller.handleEditEvent(editData);
+
+    assertTrue("Should show error for non-series event",
+        mockView.lastError.contains("not part of a series"));
+  }
+
+  @Test
+  public void testUpdateEventPropertyLocation() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Meeting");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    Ievent event = calendarManager.getActiveCalendar().getAllEvents().get(0);
+
+    Map<String, Object> editData = new HashMap<>();
+    editData.put("event", event);
+    editData.put("property", "location");
+    editData.put("value", "Conference Room A");
+    editData.put("scope", "single");
+
+    controller.handleEditEvent(editData);
+
+    assertEquals("Location should be updated", "Conference Room A",
+        calendarManager.getActiveCalendar().getAllEvents().get(0).getLocation());
+  }
+
+  @Test
+  public void testUpdateEventPropertyDescription() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Meeting");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    Ievent event = calendarManager.getActiveCalendar().getAllEvents().get(0);
+
+    Map<String, Object> editData = new HashMap<>();
+    editData.put("event", event);
+    editData.put("property", "description");
+    editData.put("value", "Important meeting details");
+    editData.put("scope", "single");
+
+    controller.handleEditEvent(editData);
+
+    assertEquals("Description should be updated", "Important meeting details",
+        calendarManager.getActiveCalendar().getAllEvents().get(0).getDescription());
+  }
+
+  @Test
+  public void testUpdateEventPropertyStartTime() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Meeting");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    Ievent event = calendarManager.getActiveCalendar().getAllEvents().get(0);
+
+    Map<String, Object> editData = new HashMap<>();
+    editData.put("event", event);
+    editData.put("property", "start");
+    editData.put("value", "09:00");
+    editData.put("scope", "single");
+
+    controller.handleEditEvent(editData);
+
+    assertTrue("Should update start time successfully",
+        mockView.lastMessage.contains("updated successfully"));
+  }
+
+  @Test
+  public void testUpdateEventPropertyEndTime() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Meeting");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    Ievent event = calendarManager.getActiveCalendar().getAllEvents().get(0);
+
+    Map<String, Object> editData = new HashMap<>();
+    editData.put("event", event);
+    editData.put("property", "end");
+    editData.put("value", "12:00");
+    editData.put("scope", "single");
+
+    controller.handleEditEvent(editData);
+
+    assertTrue("Should update end time successfully",
+        mockView.lastMessage.contains("updated successfully"));
+  }
+
+  @Test
+  public void testHandleExportIcalFormat() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Meeting");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    controller.handleExport("test_export", "ical");
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("exported"));
+  }
+
+  @Test
+  public void testHandleExportWithExtension() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Meeting");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    controller.handleExport("test_file.csv", "csv");
+
+    assertTrue("Should handle filename with extension",
+        mockView.lastMessage.contains("exported"));
+  }
+
+  @Test
+  public void testHandleExportCaseInsensitive() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Event");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    controller.handleExport("test", "CSV");  // Uppercase format
+
+    assertTrue("Should handle case-insensitive format",
+        mockView.lastMessage.contains("exported"));
+  }
+
+  @Test
+  public void testHandleExportIcalCaseInsensitive() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> eventData = new HashMap<>();
+    eventData.put("subject", "Event");
+    eventData.put("date", "2025-05-05");
+    eventData.put("startTime", "10:00");
+    eventData.put("endTime", "11:00");
+    eventData.put("allDay", "false");
+
+    controller.handleCreateEvent(eventData);
+    controller.handleExport("test", "ICAL");  // Uppercase format
+
+    assertTrue("Should handle case-insensitive format",
+        mockView.lastMessage.contains("exported"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventWithCountSuccess() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Weekly Meeting");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "MWF");  // Monday, Wednesday, Friday
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "5");
+    recurringData.put("location", "Conference Room");
+    recurringData.put("description", "Team sync");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("Recurring event created"));
+    assertTrue("Should show occurrence count",
+        mockView.lastMessage.contains("occurrences"));
+    assertTrue("Should have events in calendar",
+        calendarManager.getActiveCalendar().getAllEvents().size() > 0);
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventWithEndDateSuccess() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Daily Standup");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "09:00");
+    recurringData.put("endTime", "09:15");
+    recurringData.put("repeatDays", "MTWRF"); // Weekdays
+    recurringData.put("repeatType", "date");
+    recurringData.put("repeatValue", "2025-05-31");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show success message",
+        mockView.lastMessage.contains("Recurring event created"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventEmptySubject() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "M");
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "3");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show error for empty subject",
+        mockView.lastError.contains("Subject cannot be empty"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventNullSubject() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", null);
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "T");
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "2");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show error for null subject",
+        mockView.lastError.contains("Subject cannot be empty"));
+  }
+
+  @Test
+  public void testHandleCreateRecurringEventNoRepeatDays() {
+    controller.handleCreateCalendar("Default", "America/New_York");
+
+    Map<String, String> recurringData = new HashMap<>();
+    recurringData.put("subject", "Meeting");
+    recurringData.put("date", "2025-05-05");
+    recurringData.put("startTime", "10:00");
+    recurringData.put("endTime", "11:00");
+    recurringData.put("repeatDays", "");
+    recurringData.put("repeatType", "count");
+    recurringData.put("repeatValue", "3");
+
+    controller.handleCreateRecurringEvent(recurringData);
+
+    assertTrue("Should show error for no repeat days",
+        mockView.lastError.contains("At least one repeat day must be selected"));
+  }
+
   @Test
   public void testStartCreatesDefaultCalendar() {
     controller.start();
