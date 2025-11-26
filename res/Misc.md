@@ -73,7 +73,7 @@
 
 ---
 
-### 5. SeriesID Preservation (Bug Fix)
+### 5. SeriesID Preservation 
 **Change:** Verified and confirmed `CalendarManager.createCopiedEvent()` already preserves seriesID.
 
 **Justification:**
@@ -128,42 +128,11 @@
     - SeriesID preserved in copy operations
     - Timezone conversions handled correctly
 
-### Known Limitations:
-1. **Calendar List:** The `getAvailableCalendars()` method in GuiController currently has a simplified implementation. A full implementation would require adding a `getAllCalendarNames()` method to `IcalendarManager` interface.
 
-2. **Visual Calendar Indicators:** Currently uses text labels. Future enhancement could add color-coding for different calendars.
 
-3. **Event Conflict Detection:** GUI shows error but doesn't visually indicate conflicts before user attempts to create event.
 
----
 
-## Testing Notes
-
-### Recommended Test Coverage:
-1. **Model Tests:**
-    - HashMap event storage operations
-    - Event uniqueness enforcement
-    - SeriesID preservation in copy operations
-    - Timezone conversions
-
-2. **Controller Tests:**
-    - Command parsing (existing text controller)
-    - GuiController event handling methods
-    - Error handling for invalid inputs
-
-3. **Integration Tests:**
-    - End-to-end calendar creation and management
-    - Recurring event series generation
-    - Export functionality
-
-### Not Tested (As Per Requirements):
-- GUI button clicks and visual rendering
-- Swing component behavior
-- User interaction sequences
-
----
-
-## Design Principles Adherence
+## Design Principles 
 
 ### SOLID Principles:
 1. **Single Responsibility Principle (SRP):**
@@ -239,11 +208,5 @@ java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode interactive
 java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode headless res/commands.txt
 \`\`\`
 
-### Code Quality:
-- All existing checkstyle rules pass
-- No code smells introduced
-- Proper access modifiers used
-- Documentation complete
-  \`\`\`
 
-Now let me update the USEME.md to include GUI instructions:
+
