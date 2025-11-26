@@ -38,7 +38,6 @@ public class CalendarManagerTest {
     manager = new CalendarManager();
   }
 
-  // Basic calendar management tests
   @Test
   public void testCreateCalendar() {
     manager.createCalendar("Work", NY_ZONE);
@@ -101,7 +100,6 @@ public class CalendarManagerTest {
     assertNull(result);
   }
 
-  // Active calendar management tests
   @Test
   public void testSetActiveCalendar() {
     manager.createCalendar("Work", NY_ZONE);
@@ -131,7 +129,6 @@ public class CalendarManagerTest {
     assertNull(result);
   }
 
-  // Timezone tests
   @Test
   public void testGetCalendarTimezone() {
     manager.createCalendar("Tokyo", TOKYO_ZONE);
@@ -145,7 +142,6 @@ public class CalendarManagerTest {
     assertNull(result);
   }
 
-  // Edit calendar property tests
   @Test
   public void testEditCalendarName() {
     manager.createCalendar("OldName", NY_ZONE);
@@ -217,23 +213,19 @@ public class CalendarManagerTest {
         () -> manager.editCalendarProperty("Work", "name", ""));
   }
 
-  // Copy single event tests
   @Test
   public void testCopyEventBetweenCalendars() {
     manager.createCalendar("Work", NY_ZONE);
     manager.createCalendar("Personal", NY_ZONE);
 
-    // Add event to Work calendar
     manager.setActiveCalendar("Work");
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, NY_ZONE);
     Event event = new Event("Meeting", start);
     manager.getActiveCalendar().addEvent(event);
 
-    // Copy to Personal calendar
     ZonedDateTime targetStart = ZonedDateTime.of(2025, 5, 6, 14, 0, 0, 0, NY_ZONE);
     manager.copyEvent("Meeting", start, "Personal", targetStart);
 
-    // Verify copy
     Icalendar personal = manager.getCalendar("Personal");
     List<Ievent> events = personal.getAllEvents();
     assertEquals(1, events.size());
@@ -246,7 +238,6 @@ public class CalendarManagerTest {
     manager.createCalendar("NY", NY_ZONE);
     manager.createCalendar("Tokyo", TOKYO_ZONE);
 
-    // Add event to NY calendar (10 AM NY time)
     manager.setActiveCalendar("NY");
     ZonedDateTime nyStart = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, NY_ZONE);
     ZonedDateTime nyEnd = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, NY_ZONE);
@@ -254,11 +245,9 @@ public class CalendarManagerTest {
     event.setEndDateTime(nyEnd);
     manager.getActiveCalendar().addEvent(event);
 
-    // Copy to Tokyo calendar (should be 11 PM Tokyo time same day)
     ZonedDateTime tokyoStart = ZonedDateTime.of(2025, 5, 5, 23, 0, 0, 0, TOKYO_ZONE);
     manager.copyEvent("Meeting", nyStart, "Tokyo", tokyoStart);
 
-    // Verify timezone conversion
     Icalendar tokyo = manager.getCalendar("Tokyo");
     List<Ievent> events = tokyo.getAllEvents();
     assertEquals(1, events.size());
@@ -327,7 +316,6 @@ public class CalendarManagerTest {
         () -> manager.copyEvent("Meeting", start, "Target", targetStart));
   }
 
-  // Copy events on date tests
   @Test
   public void testCopyEventsOnDate() {
     manager.createCalendar("Work", NY_ZONE);
@@ -395,7 +383,6 @@ public class CalendarManagerTest {
     assertTrue(events.size() > 0);
   }
 
-  // Copy events between dates tests
   @Test
   public void testCopyEventsBetweenDates() {
     manager.createCalendar("Work", NY_ZONE);
@@ -467,7 +454,6 @@ public class CalendarManagerTest {
     assertEquals(1, events.size());
   }
 
-  // Calendar existence tests
   @Test
   public void testCalendarExistsAfterCreation() {
     manager.createCalendar("NewCalendar", NY_ZONE);
@@ -479,7 +465,6 @@ public class CalendarManagerTest {
     assertFalse(manager.calendarExists("DoesNotExist"));
   }
 
-  // Edge case tests
   @Test
   public void testCopyEventToSameCalendar() {
     manager.createCalendar("Test", NY_ZONE);
@@ -577,7 +562,6 @@ public class CalendarManagerTest {
     assertEquals(1, events.size());
     assertNotNull(events.get(0).getEndDateTime());
 
-    // Duration should be preserved (2 hours)
     long durationMinutes = java.time.Duration.between(
         events.get(0).getStartDateTime(),
         events.get(0).getEndDateTime()

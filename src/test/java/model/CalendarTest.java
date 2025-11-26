@@ -83,25 +83,6 @@ public class CalendarTest {
     assertEquals("Meeting 1", events.get(0).getSubject());
   }
 
-  //  @Test
-  //  public void testGetEventsInRange() {
-  //    ZonedDateTime start1 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
-  //    ZonedDateTime end1 = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
-  //    ZonedDateTime start2 = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);
-  //    ZonedDateTime end2 = ZonedDateTime.of(2025, 5, 5, 11, 0, 0, 0, TIMEZONE);
-  //    Event event1 = new Event("Meeting 1", start1);
-  //    event1.setEndDateTime(end1);
-  //    Event event2 = new Event("Meeting 2", start2);
-  //    event2.setEndDateTime(end2);
-  //    calendar.addEvent(event1);
-  //    calendar.addEvent(event2);
-  //    ZonedDateTime rangeStart = ZonedDateTime.of(2025, 5, 1, 0, 0, 0, 0, TIMEZONE);
-  //    ZonedDateTime rangeEnd = ZonedDateTime.of(2025, 5, 7, 23, 59, 0, 0, TIMEZONE);
-  //    List<Ievent> events = calendar.getEventsInRange(rangeStart, rangeEnd);
-  //    assertEquals(2, events.size());
-  //    assertEquals("Meeting 1", events.get(0).getSubject());
-  //  }
-
   @Test
   public void testIsBusy() {
     ZonedDateTime start = ZonedDateTime.of(2025, 5, 5, 10, 0, 0, 0, TIMEZONE);

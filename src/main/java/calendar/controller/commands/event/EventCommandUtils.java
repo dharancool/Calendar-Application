@@ -17,7 +17,6 @@ import java.util.Set;
 public final class EventCommandUtils {
 
   private EventCommandUtils() {
-    // Utility class
   }
 
   /**

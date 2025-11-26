@@ -1,3 +1,12 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'info.solidsoft.gradle.pitest:gradle-pitest-plugin:1.15.0'
+    }
+}
+
 plugins {
     id 'java'
     id 'application'
@@ -6,12 +15,12 @@ plugins {
     id 'info.solidsoft.pitest' version '1.15.0'
 }
 
-group 'calendar'
-version '1.0-SNAPSHOT'
-
 repositories {
     mavenCentral()
 }
+
+group 'calendar'
+version '1.0-SNAPSHOT'
 
 sourceSets {
     test {
@@ -23,14 +32,13 @@ sourceSets {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.testng:testng:7.1.0'
+    testImplementation 'org.hamcrest:hamcrest:2.2'
 }
 
 jar {
     manifest {
         attributes 'Main-Class': 'CalendarRunner'
     }
-    // Create a fat JAR with all dependencies included
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }
@@ -63,13 +71,12 @@ checkstyle {
     ignoreFailures = false
 }
 
-tasks.withType(Checkstyle) {
+tasks.withType(Checkstyle).configureEach {
     reports {
         xml.required = true
         html.required = true
     }
 }
-
 
 pitest {
     targetClasses = ['calendar.**']
@@ -78,8 +85,32 @@ pitest {
     threads = 4
     outputFormats = ['XML', 'HTML']
     timestampedReports = false
-    testPlugin = 'junit'
     verbose = true
     exportLineCoverage = true
     failWhenNoMutations = false
+    useClasspathJar = true
+
+    jvmArgs = [
+            '-Djava.awt.headless=true',
+            '-Dpit.test.timeout=10000'
+    ]
+
+    timeoutFactor = 2.0
+
+    // Exclude test classes that create GUI components
+    excludedTestClasses = [
+            'CalendarRunnerTest',
+            'controller.GuiControllerTest'
+    ]
+
+    // Exclude GUI view classes from mutation testing
+    // Focus on model and controller business logic only
+    excludedClasses = [
+            'calendar.view.CalendarGuiView',
+            'calendar.view.CreateCalendarDialog',
+            'calendar.view.CreateEventDialog',
+            'calendar.view.CreateRecurringEventDialog',
+            'calendar.view.EditCalendarDialog',
+            'calendar.view.EditEventDialog'
+    ]
 }

@@ -46,7 +46,7 @@ public class IcalExporterTest {
       try {
         Files.deleteIfExists(Paths.get(file));
       } catch (IOException e) {
-        // Ignore cleanup errors
+        //empty catch
       }
     }
   }

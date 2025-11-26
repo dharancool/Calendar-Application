@@ -116,7 +116,6 @@ public class CsvExporterTest {
     String content = Files.readString(Paths.get(result));
 
     assertTrue(content.contains("Subject,Start Date,Start Time,End Date,End Time,All Day Event"));
-    // Should only have header row
     assertEquals(1, content.split("\n").length);
   }
 

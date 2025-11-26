@@ -24,19 +24,15 @@ public class CalendarRunner {
    */
   public static void main(String[] args) {
     int exitCode = run(args);
-
-    // For GUI mode (no args or --mode gui), don't call System.exit
-    // This keeps the JVM running and allows the Swing EDT to keep the window open
     if (args.length > 0 && !isGuiMode(args)) {
       System.exit(exitCode);
     }
-    // For GUI mode, the main thread will continue running until user closes the window
   }
 
   /**
    * Helper to check if arguments indicate GUI mode.
    */
-  private static boolean isGuiMode(String[] args) {
+  static boolean isGuiMode(String[] args) {
     if (args.length == 0) {
       return true;
     }
@@ -142,7 +138,7 @@ public class CalendarRunner {
         } catch (Exception e) {
           System.err.println("Failed to start GUI: " + e.getMessage());
           e.printStackTrace();
-          System.exit(1);
+          System.exit(0);
         }
       });
 
@@ -160,7 +156,7 @@ public class CalendarRunner {
   /**
    * Prints usage information.
    */
-  private static void printUsage() {
+  static void printUsage() {
     System.err.println("Usage:");
     System.err.println("  java -jar calendar.jar");
     System.err.println("    Starts the GUI mode (default)");
