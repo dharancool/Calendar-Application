@@ -187,26 +187,5 @@ See `res/invalid.txt` for invalid command examples.
 
 ---
 
-## Additional Notes
-
-### Dependencies:
-- Java 11+ (existing requirement)
-- Java Swing (JDK built-in, no external dependencies)
-
-### Build and Run:
-\`\`\`bash
-# Build JAR
-./gradlew jar
-
-# Run GUI mode (double-click or):
-java -jar build/libs/calendar-1.0-SNAPSHOT.jar
-
-# Run interactive mode:
-java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode interactive
-
-# Run headless mode:
-java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode headless res/commands.txt
-\`\`\`
-
 
 
