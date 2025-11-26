@@ -48,9 +48,9 @@ public class GuiControllerTest {
     recurringData.put("date", "2025-05-05");
     recurringData.put("startTime", "10:00");
     recurringData.put("endTime", "11:00");
-    recurringData.put("repeatDays", "MW");  // Monday and Wednesday
+    recurringData.put("repeatDays", "MW");
     recurringData.put("repeatType", "count");
-    recurringData.put("repeatValue", "5");  // 5 occurrences
+    recurringData.put("repeatValue", "5");
     recurringData.put("location", "Conference Room");
     recurringData.put("description", "Team standup");
 
@@ -109,7 +109,7 @@ public class GuiControllerTest {
     recurringData.put("date", "2025-05-05");
     recurringData.put("startTime", "08:00");
     recurringData.put("endTime", "08:30");
-    recurringData.put("repeatDays", "UMTWRFS");  // All 7 days
+    recurringData.put("repeatDays", "UMTWRFS");
     recurringData.put("repeatType", "count");
     recurringData.put("repeatValue", "7");
 
@@ -128,7 +128,7 @@ public class GuiControllerTest {
     recurringData.put("date", "2025-05-05");
     recurringData.put("startTime", "10:00");
     recurringData.put("endTime", "11:00");
-    recurringData.put("repeatDays", "US");  // Sunday and Saturday
+    recurringData.put("repeatDays", "US");
     recurringData.put("repeatType", "count");
     recurringData.put("repeatValue", "4");
 
@@ -147,7 +147,7 @@ public class GuiControllerTest {
     recurringData.put("date", "2025-05-05");
     recurringData.put("startTime", "10:00");
     recurringData.put("endTime", "11:00");
-    recurringData.put("repeatDays", "MXW");  // X is invalid
+    recurringData.put("repeatDays", "MXW");
     recurringData.put("repeatType", "count");
     recurringData.put("repeatValue", "3");
 
@@ -174,7 +174,7 @@ public class GuiControllerTest {
     List<Ievent> events = calendarManager.getActiveCalendar().getAllEvents();
     Ievent firstEvent = events.get(0);
 
-    // Edit entire series
+
     Map<String, Object> editData = new HashMap<>();
     editData.put("event", firstEvent);
     editData.put("property", "subject");
@@ -191,7 +191,7 @@ public class GuiControllerTest {
   public void testHandleEditEventFutureScope() {
     controller.handleCreateCalendar("Default", "America/New_York");
 
-    // Create recurring event first
+
     Map<String, String> recurringData = new HashMap<>();
     recurringData.put("subject", "Daily Meeting");
     recurringData.put("date", "2025-05-05");
@@ -206,7 +206,7 @@ public class GuiControllerTest {
     List<Ievent> events = calendarManager.getActiveCalendar().getAllEvents();
     Ievent secondEvent = events.get(1);
 
-    // Edit future events
+
     Map<String, Object> editData = new HashMap<>();
     editData.put("event", secondEvent);
     editData.put("property", "location");
@@ -223,7 +223,7 @@ public class GuiControllerTest {
   public void testHandleEditEventNonSeriesWithSeriesScope() {
     controller.handleCreateCalendar("Default", "America/New_York");
 
-    // Create regular event (not part of series)
+
     Map<String, String> eventData = new HashMap<>();
     eventData.put("subject", "Single Event");
     eventData.put("date", "2025-05-05");
@@ -234,7 +234,7 @@ public class GuiControllerTest {
     controller.handleCreateEvent(eventData);
     Ievent event = calendarManager.getActiveCalendar().getAllEvents().get(0);
 
-    // Try to edit as series
+
     Map<String, Object> editData = new HashMap<>();
     editData.put("event", event);
     editData.put("property", "subject");
@@ -399,7 +399,7 @@ public class GuiControllerTest {
     eventData.put("allDay", "false");
 
     controller.handleCreateEvent(eventData);
-    controller.handleExport("test", "CSV");  // Uppercase format
+    controller.handleExport("test", "CSV");
 
     assertTrue("Should handle case-insensitive format",
         mockView.lastMessage.contains("exported"));
@@ -417,7 +417,7 @@ public class GuiControllerTest {
     eventData.put("allDay", "false");
 
     controller.handleCreateEvent(eventData);
-    controller.handleExport("test", "ICAL");  // Uppercase format
+    controller.handleExport("test", "ICAL");
 
     assertTrue("Should handle case-insensitive format",
         mockView.lastMessage.contains("exported"));
@@ -432,7 +432,7 @@ public class GuiControllerTest {
     recurringData.put("date", "2025-05-05");
     recurringData.put("startTime", "10:00");
     recurringData.put("endTime", "11:00");
-    recurringData.put("repeatDays", "MWF");  // Monday, Wednesday, Friday
+    recurringData.put("repeatDays", "MWF");
     recurringData.put("repeatType", "count");
     recurringData.put("repeatValue", "5");
     recurringData.put("location", "Conference Room");
@@ -457,7 +457,7 @@ public class GuiControllerTest {
     recurringData.put("date", "2025-05-05");
     recurringData.put("startTime", "09:00");
     recurringData.put("endTime", "09:15");
-    recurringData.put("repeatDays", "MTWRF"); // Weekdays
+    recurringData.put("repeatDays", "MTWRF");
     recurringData.put("repeatType", "date");
     recurringData.put("repeatValue", "2025-05-31");
 
@@ -820,65 +820,49 @@ public class GuiControllerTest {
 
   @Test
   public void testStartCreatesCalendarWhenNoneExists() {
-    // Kill: "negated conditional" on line 57 (hasActiveCalendar check)
     assertFalse("Should not have calendar before start",
         controller.hasActiveCalendar());
 
     controller.start();
 
-    // Kill: "removed call to createCalendar" (line 60)
     assertTrue("Should create default calendar",
         controller.hasActiveCalendar());
 
-    // Kill: "removed call to setActiveCalendar" (line 61)
     assertEquals("Default", controller.getActiveCalendarName());
 
-    // Kill: "removed call to updateActiveCalendarDisplay" (line 62)
     assertNotNull("Should update display", mockView.lastCalendarName);
     assertEquals("Default", mockView.lastCalendarName);
 
-    // Kill: "removed call to display" (line 67)
     assertTrue("Should call view.display()", mockView.displayCalled);
   }
 
   @Test
   public void testStartShowsErrorOnCalendarCreationFailure() {
-    // Force error by using invalid setup
     mockView.shouldThrowOnUpdate = true;
 
     try {
       controller.start();
     } catch (Exception e) {
-      // Expected
+      // bypass
     }
 
-    // Kill: "removed call to showError" (line 64)
-    // Error should be shown if creation fails
     assertTrue("Should have attempted to show error or succeed",
         mockView.errorShown || mockView.displayCalled);
   }
 
-  // ========================================================================
-  // MUTATION KILLERS: Lines 78-88 (handleCreateCalendar)
-  // Targets: Negated conditionals and removed method calls
-  // ========================================================================
 
   @Test
   public void testHandleCreateCalendarValidName() {
     controller.handleCreateCalendar("TestCal", "America/Chicago");
 
-    // Kill: "removed call to createCalendar" (line 83)
     assertTrue("Calendar should exist",
         calendarManager.getAvailableCalendars().contains("TestCal"));
 
-    // Kill: "removed call to setActiveCalendar" (line 84)
     assertEquals("TestCal", calendarManager.getActiveCalendarName());
 
-    // Kill: "removed call to updateActiveCalendarDisplay" (line 85)
     assertEquals("TestCal", mockView.lastCalendarName);
     assertEquals("America/Chicago", mockView.lastTimezone);
 
-    // Kill: "removed call to showMessage" (line 86)
     assertTrue("Should show success message",
         mockView.lastMessage.contains("created successfully"));
   }
@@ -887,14 +871,9 @@ public class GuiControllerTest {
   public void testHandleCreateCalendarWhitespaceName() {
     controller.handleCreateCalendar("   ", "America/New_York");
 
-    // Kill: "negated conditional" on line 78 (trim().isEmpty() check)
     assertTrue("Should show error for whitespace name",
         mockView.lastError.contains("Calendar name cannot be empty"));
   }
-
-  // ========================================================================
-  // MUTATION KILLERS: Lines 99-104 (handleSwitchCalendar)
-  // ========================================================================
 
   @Test
   public void testHandleSwitchCalendarValidSwitch() {
@@ -903,13 +882,10 @@ public class GuiControllerTest {
 
     controller.handleSwitchCalendar("Cal1");
 
-    // Kill: "removed call to setActiveCalendar" (line 99)
     assertEquals("Cal1", calendarManager.getActiveCalendarName());
 
-    // Kill: "removed call to updateActiveCalendarDisplay" (line 101)
     assertEquals("Cal1", mockView.lastCalendarName);
 
-    // Kill: "removed call to showMessage" (line 102)
     assertTrue("Should show switched message",
         mockView.lastMessage.contains("Switched to calendar"));
   }
@@ -920,19 +896,15 @@ public class GuiControllerTest {
 
     controller.handleEditCalendar("OldName", "name", "NewName");
 
-    // Kill: "removed call to editCalendarProperty" (line 117)
     assertTrue("Should have new name",
         calendarManager.getAvailableCalendars().contains("NewName"));
     assertFalse("Should not have old name",
         calendarManager.getAvailableCalendars().contains("OldName"));
 
-    // Kill: "negated conditional" (line 119) - property.equalsIgnoreCase("name")
     assertEquals("NewName", mockView.lastCalendarName);
 
-    // Kill: "removed call to updateActiveCalendarDisplay" (line 121)
     assertNotNull("Display should be updated", mockView.lastCalendarName);
 
-    // Kill: "removed call to showMessage" (line 122)
     assertTrue("Should show success",
         mockView.lastMessage.contains("Calendar updated successfully"));
   }
@@ -943,8 +915,6 @@ public class GuiControllerTest {
 
     controller.handleEditCalendar("TestCal", "timezone", "Europe/Paris");
 
-    // Kill: "negated conditional" (line 119) - false branch
-    // When NOT editing name, currentName should be used
     assertEquals("TestCal", mockView.lastCalendarName);
     assertEquals("Europe/Paris", mockView.lastTimezone);
   }
@@ -953,14 +923,10 @@ public class GuiControllerTest {
   public void testHandleEditCalendarException() {
     controller.handleEditCalendar("NonExistent", "name", "NewName");
 
-    // Kill: "removed call to showError" (line 124)
     assertTrue("Should show error",
         mockView.lastError.contains("Failed to edit calendar"));
   }
 
-  // ========================================================================
-  // MUTATION KILLERS: Lines 140-178 (handleCreateEvent)
-  // ========================================================================
 
   @Test
   public void testHandleCreateEventNullSubject() {
@@ -975,7 +941,6 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "negated conditional" (line 140) - null check
     assertTrue("Should error on null subject",
         mockView.lastError.contains("Subject cannot be empty"));
   }
@@ -991,7 +956,6 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "negated conditional" (line 148) - allDay check
     List<Ievent> events = controller.getEventsForDate(LocalDate.of(2025, 5, 5));
     assertEquals("Should create all-day event", 1, events.size());
   }
@@ -1009,7 +973,6 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "removed call to setEndDateTime" (line 159)
     List<Ievent> events = controller.getEventsForDate(LocalDate.of(2025, 5, 5));
     assertNotNull("Event should have end time", events.get(0).getEndDateTime());
   }
@@ -1028,9 +991,7 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "negated conditional" (line 163) - first condition
-    // Kill: "negated conditional" (line 163) - second condition
-    // Kill: "removed call to setLocation" (line 164)
+
     List<Ievent> events = controller.getEventsForDate(LocalDate.of(2025, 5, 5));
     assertEquals("Room 101", events.get(0).getLocation());
   }
@@ -1049,7 +1010,6 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "negated conditional" (line 163) - null check
     List<Ievent> events = controller.getEventsForDate(LocalDate.of(2025, 5, 5));
     assertTrue("Null location should not be set",
         events.get(0).getLocation() == null
@@ -1070,7 +1030,6 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "negated conditional" (line 163) - trim().isEmpty()
     List<Ievent> events = controller.getEventsForDate(LocalDate.of(2025, 5, 5));
     assertTrue("Whitespace location should not be set",
         events.get(0).getLocation() == null
@@ -1091,9 +1050,7 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "negated conditional" (line 168) - first condition
-    // Kill: "negated conditional" (line 168) - second condition
-    // Kill: "removed call to setDescription" (line 169)
+
     List<Ievent> events = controller.getEventsForDate(LocalDate.of(2025, 5, 5));
     assertEquals("Important meeting", events.get(0).getDescription());
   }
@@ -1112,16 +1069,12 @@ public class GuiControllerTest {
     mockView.resetTracking();
     controller.handleCreateEvent(data);
 
-    // Kill: "removed call to addEvent" (line 173)
     assertEquals(1, calendarManager.getActiveCalendar().getAllEvents().size());
 
-    // Kill: "removed call to updateMonthView" (line 174)
     assertTrue("Should update month view", mockView.monthViewUpdated);
 
-    // Kill: "removed call to updateEventList" (line 175)
     assertTrue("Should update event list", mockView.eventListUpdated);
 
-    // Kill: "removed call to showMessage" (line 176)
     assertTrue("Should show message",
         mockView.lastMessage.contains("created successfully"));
   }
@@ -1137,14 +1090,10 @@ public class GuiControllerTest {
 
     controller.handleCreateEvent(data);
 
-    // Kill: "removed call to showError" (line 178)
     assertTrue("Should show error",
         mockView.lastError.contains("Failed to create event"));
   }
 
-  // ========================================================================
-  // MUTATION KILLERS: Lines 194-247 (handleCreateRecurringEvent)
-  // ========================================================================
 
   @Test
   public void testHandleCreateRecurringEventEmptyRepeatDays() {
@@ -1161,7 +1110,6 @@ public class GuiControllerTest {
 
     controller.handleCreateRecurringEvent(data);
 
-    // Kill: "negated conditional" (line 207) - isEmpty check
     assertTrue("Should error on empty repeat days",
         mockView.lastError.contains("At least one repeat day must be selected"));
   }
@@ -1181,7 +1129,6 @@ public class GuiControllerTest {
 
     controller.handleCreateRecurringEvent(data);
 
-    // Kill: "negated conditional" (line 219)
     assertTrue("Should create events",
         calendarManager.getActiveCalendar().getAllEvents().size() > 0);
   }
@@ -1202,9 +1149,7 @@ public class GuiControllerTest {
 
     controller.handleCreateRecurringEvent(data);
 
-    // Kill: "negated conditional" (line 231) - first condition
-    // Kill: "negated conditional" (line 231) - second condition
-    // Kill: "removed call to setLocation" (line 232)
+
     List<Ievent> events = calendarManager.getActiveCalendar().getAllEvents();
     assertTrue("All events should have location",
         events.stream().allMatch(e -> "Conference Room".equals(e.getLocation())));
@@ -1226,9 +1171,7 @@ public class GuiControllerTest {
 
     controller.handleCreateRecurringEvent(data);
 
-    // Kill: "negated conditional" (line 234) - first condition
-    // Kill: "negated conditional" (line 234) - second condition
-    // Kill: "removed call to setDescription" (line 235)
+
     List<Ievent> events = calendarManager.getActiveCalendar().getAllEvents();
     assertTrue("All events should have description",
         events.stream().allMatch(e -> "Recurring description".equals(e.getDescription())));
@@ -1247,14 +1190,10 @@ public class GuiControllerTest {
 
     controller.handleCreateRecurringEvent(data);
 
-    // Kill: "removed call to showError" (line 247)
     assertTrue("Should show error",
         mockView.lastError.contains("Failed to create recurring event"));
   }
 
-  // ========================================================================
-  // MUTATION KILLERS: Lines 302-338 (handleEditEvent)
-  // ========================================================================
 
   @Test
   public void testHandleEditEventSingleScope() {
@@ -1279,19 +1218,14 @@ public class GuiControllerTest {
     mockView.resetTracking();
     controller.handleEditEvent(editData);
 
-    // Kill: "negated conditional" (line 302)
     assertEquals("Updated", event.getSubject());
 
-    // Kill: "removed call to updateEventProperty" (line 304)
-    // Verified by subject change above
 
-    // Kill: "removed call to updateMonthView" (line 305)
+
     assertTrue("Should update month view", mockView.monthViewUpdated);
 
-    // Kill: "removed call to updateEventList" (line 306)
     assertTrue("Should update event list", mockView.eventListUpdated);
 
-    // Kill: "removed call to showMessage" (line 307)
     assertTrue("Should show message",
         mockView.lastMessage.contains("updated successfully"));
   }
@@ -1318,10 +1252,7 @@ public class GuiControllerTest {
 
     controller.handleEditEvent(editData);
 
-    // Kill: "negated conditional" (line 308) - first condition
-    // Kill: "negated conditional" (line 308) - second condition
-    // Kill: "negated conditional" (line 311)
-    // Kill: "negated conditional" (line 319)
+
     assertTrue("Should error for non-series",
         mockView.lastError.contains("not part of a series"));
   }
@@ -1351,19 +1282,15 @@ public class GuiControllerTest {
     mockView.resetTracking();
     controller.handleEditEvent(editData);
 
-    // Kill: "negated conditional" (line 320)
-    // Kill: "removed call to updateEventProperty" (line 330)
+
     assertTrue("All events should be updated",
         calendarManager.getActiveCalendar().getAllEvents().stream()
             .allMatch(e -> "Updated Series".equals(e.getSubject())));
 
-    // Kill: "removed call to updateMonthView" (line 333)
     assertTrue("Should update month view", mockView.monthViewUpdated);
 
-    // Kill: "removed call to updateEventList" (line 334)
     assertTrue("Should update event list", mockView.eventListUpdated);
 
-    // Kill: "removed call to showMessage" (line 335)
     assertTrue("Should show message with count",
         mockView.lastMessage.contains("event(s) in series"));
   }
@@ -1378,14 +1305,10 @@ public class GuiControllerTest {
 
     controller.handleEditEvent(editData);
 
-    // Kill: "removed call to showError" (line 338)
     assertTrue("Should show error",
         mockView.lastError.contains("Failed to edit event"));
   }
 
-  // ========================================================================
-  // MUTATION KILLERS: Lines 349-365 (updateEventProperty)
-  // ========================================================================
 
   @Test
   public void testUpdateEventPropertySubject() {
@@ -1409,13 +1332,9 @@ public class GuiControllerTest {
 
     controller.handleEditEvent(editData);
 
-    // Kill: "removed call to setSubject" (line 349)
     assertEquals("New Subject", event.getSubject());
   }
 
-  // ========================================================================
-  // MUTATION KILLERS: Lines from export, getters, and utility methods
-  // ========================================================================
 
   @Test
   public void testHandleExportValidExport() {
@@ -1433,7 +1352,6 @@ public class GuiControllerTest {
     mockView.resetTracking();
     controller.handleExport("test_export", "csv");
 
-    // Kills mutations in export method
     assertTrue("Should show export success",
         mockView.lastMessage.contains("exported"));
   }
@@ -1453,7 +1371,6 @@ public class GuiControllerTest {
 
     List<Ievent> events = controller.getEventsForDate(LocalDate.of(2025, 5, 5));
 
-    // Kill: mutations in getEventsForDate
     assertEquals("Should return events", 1, events.size());
   }
 
@@ -1472,7 +1389,6 @@ public class GuiControllerTest {
 
     int count = controller.getEventCountForDate(LocalDate.of(2025, 5, 5));
 
-    // Kill: mutations in getEventCountForDate
     assertEquals("Should return count of 1", 1, count);
   }
 
@@ -1483,7 +1399,6 @@ public class GuiControllerTest {
 
     List<String> calendars = controller.getAvailableCalendars();
 
-    // Kill: mutations in getAvailableCalendars
     assertEquals("Should return 2 calendars", 2, calendars.size());
     assertTrue(calendars.contains("Cal1"));
     assertTrue(calendars.contains("Cal2"));
@@ -1495,7 +1410,6 @@ public class GuiControllerTest {
 
     String name = controller.getActiveCalendarName();
 
-    // Kill: mutations in getActiveCalendarName
     assertEquals("Should return calendar name", "TestCal", name);
   }
 
@@ -1505,7 +1419,6 @@ public class GuiControllerTest {
 
     boolean hasActive = controller.hasActiveCalendar();
 
-    // Kill: mutations in hasActiveCalendar
     assertTrue("Should have active calendar", hasActive);
   }
 
@@ -1513,7 +1426,6 @@ public class GuiControllerTest {
   public void testHasActiveCalendarReturnsFalse() {
     boolean hasActive = controller.hasActiveCalendar();
 
-    // Kill: mutations in hasActiveCalendar
     assertFalse("Should not have active calendar", hasActive);
   }
 

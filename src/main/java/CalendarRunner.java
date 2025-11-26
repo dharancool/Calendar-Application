@@ -51,12 +51,12 @@ public class CalendarRunner {
    * @return 0 if success, 1 if error
    */
   public static int run(String[] args) {
-    // No arguments = GUI mode
+
     if (args.length == 0) {
       return runGuiMode();
     }
 
-    // Original modes: interactive and headless
+
     if (args.length < 2) {
       printUsage();
       return 1;
@@ -95,7 +95,7 @@ public class CalendarRunner {
           break;
 
         case "gui":
-          // Support explicit --mode gui
+
           return runGuiMode();
 
         default:
@@ -123,7 +123,7 @@ public class CalendarRunner {
    */
   private static int runGuiMode() {
     try {
-      // This allows the main thread to return without killing the application
+
       SwingUtilities.invokeLater(() -> {
         try {
           IcalendarManager calendarManager = new CalendarManager();
@@ -132,7 +132,7 @@ public class CalendarRunner {
           CalendarGuiView view = new CalendarGuiView(controller);
 
           controller.setView(view);
-          controller.start();  // Calls view.display() → setVisible(true)
+          controller.start();
 
           System.out.println("GUI window launched successfully");
         } catch (Exception e) {
@@ -142,8 +142,7 @@ public class CalendarRunner {
         }
       });
 
-      // Return immediately - EDT will keep running the GUI
-      // Main thread returns but doesn't call System.exit(0) for GUI mode
+
       return 0;
 
     } catch (Exception e) {

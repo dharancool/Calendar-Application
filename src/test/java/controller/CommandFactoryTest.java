@@ -116,7 +116,7 @@ public class CommandFactoryTest {
       factory.createCommand("create event Holiday on bad-date-format");
       fail("Should throw exception for invalid date");
     } catch (Exception e) {
-      // Expected
+      //bypass
     }
   }
 
@@ -502,7 +502,7 @@ public class CommandFactoryTest {
       factory.createCommand(null);
       fail("Should throw exception for null command");
     } catch (Exception e) {
-      // Expected - either NullPointerException or IllegalArgumentException
+      //bypass
     }
   }
 
@@ -513,7 +513,7 @@ public class CommandFactoryTest {
           "create event Meeting from 2025-13-45T25:00 to 2025-13-45T26:00");
       fail("Should throw exception for invalid date format");
     } catch (Exception e) {
-      // Expected
+      //bypass
     }
   }
 
@@ -524,7 +524,7 @@ public class CommandFactoryTest {
           "create event Meeting from 2025-05-05T25:99 to 2025-05-05T26:99");
       fail("Should throw exception for invalid time format");
     } catch (Exception e) {
-      // Expected
+      //bypass
     }
   }
 
@@ -761,7 +761,7 @@ public class CommandFactoryTest {
       factory.createCommand("copy event Meeting on 2025-05-05 --target Target to 2025-05-06T10:00");
       fail("Should throw exception for invalid date format");
     } catch (Exception e) {
-      //empty catch
+      //bypass
     }
   }
 
@@ -819,7 +819,7 @@ public class CommandFactoryTest {
       factory.createCommand("copy events on 2025-13-45 --target Target to 2025-05-10");
       fail("Should throw exception for invalid date");
     } catch (Exception e) {
-      //empty catch
+      //bypass
     }
   }
 
@@ -890,7 +890,7 @@ public class CommandFactoryTest {
           "copy events between 2025-13-45 and 2025-05-10 --target Target to 2025-06-01");
       fail("Should throw exception for invalid date");
     } catch (Exception e) {
-      //empty catch
+        //bypass
     }
   }
 
@@ -901,7 +901,7 @@ public class CommandFactoryTest {
           "copy events between 2025-05-05 and 2025-13-45 --target Target to 2025-06-01");
       fail("Should throw exception for invalid date");
     } catch (Exception e) {
-      //empty catch
+      //bypass
     }
   }
 

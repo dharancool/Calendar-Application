@@ -58,7 +58,7 @@ public class MultiCalendarIntegrationTest {
       try {
         Files.deleteIfExists(Paths.get(file));
       } catch (Exception e) {
-        // Ignore cleanup errors during test teardown
+        //bypass
       }
     }
   }
