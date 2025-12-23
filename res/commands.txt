@@ -7,6 +7,7 @@ create event "Project Deadline" on 2025-05-10
 edit event location "Team Meeting" from 2025-05-05T14:00 to 2025-05-05T15:00 with "Conference Room A"
 print events on 2025-05-05
 show status on 2025-05-05T14:30
+show calendar dashboard from 2025-05-01 to 2025-05-31
 use calendar --name Personal
 create event "Gym Session" from 2025-05-05T06:00 to 2025-05-05T07:00 repeats MWF for 10 times
 create event "Dentist Appointment" from 2025-05-10T10:00 to 2025-05-10T11:00
@@ -18,9 +19,11 @@ export cal work_calendar.csv
 export cal work_calendar.ical
 use calendar --name Personal
 print events from 2025-05-05T00:00 to 2025-06-30T23:59
+show calendar dashboard from 2025-05-01 to 2025-06-30
 export cal personal_calendar.ical
 edit calendar --name Work --property timezone America/Chicago
 edit calendar --name Personal --property name Home
 use calendar --name Home
 print events on 2025-05-05
+show calendar dashboard from 2025-05-01 to 2025-05-10
 exit

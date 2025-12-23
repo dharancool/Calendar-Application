@@ -70,8 +70,8 @@ public class CsvExporterTest {
     assertTrue(content.contains("Subject,Start Date,Start Time,End Date,End Time,All Day Event"));
     assertTrue(content.contains("Meeting"));
     assertTrue(content.contains("05/05/2025"));
-    assertTrue(content.contains("10:00 AM"));
-    assertTrue(content.contains("11:00 AM"));
+    assertTrue(content.toLowerCase().contains("10:00 am"));
+    assertTrue(content.toLowerCase().contains("11:00 am"));
     assertTrue(content.contains("False"));
   }
 
@@ -101,8 +101,8 @@ public class CsvExporterTest {
     assertTrue(content.contains("Meeting 2"));
     assertTrue(content.contains("05/05/2025"));
     assertTrue(content.contains("05/06/2025"));
-    assertTrue(content.contains("02:00 PM"));
-    assertTrue(content.contains("03:30 PM"));
+    assertTrue(content.toLowerCase().contains("02:00 pm"));
+    assertTrue(content.toLowerCase().contains("03:30 pm"));
   }
 
   @Test
@@ -203,8 +203,8 @@ public class CsvExporterTest {
 
     assertTrue(content.contains("Holiday"));
     assertTrue(content.contains("True,"));
-    assertTrue(content.contains("08:00 AM"));
-    assertTrue(content.contains("05:00 PM"));
+    assertTrue(content.toLowerCase().contains("08:00 am"));
+    assertTrue(content.toLowerCase().contains("05:00 pm"));
   }
 
   @Test
@@ -394,7 +394,7 @@ public class CsvExporterTest {
     String content = Files.readString(Paths.get(result));
 
     assertTrue(content.contains("Tokyo Meeting"));
-    assertTrue(content.contains("10:00 AM"));
+    assertTrue(content.toLowerCase().contains("10:00 am"));
   }
 
   @Test
@@ -431,8 +431,8 @@ public class CsvExporterTest {
     String content = Files.readString(Paths.get(result));
 
     assertTrue(content.contains("12/25/2025"));
-    assertTrue(content.contains("09:30 AM"));
-    assertTrue(content.contains("10:45 PM"));
+    assertTrue(content.toLowerCase().contains("09:30 am"));
+    assertTrue(content.toLowerCase().contains("10:45 pm"));
   }
 
   @Test

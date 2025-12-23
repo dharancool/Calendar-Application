@@ -6,4 +6,5 @@ package calendar.model;
 public enum ExportFormat {
   CSV,
   ICAL
+  
 }

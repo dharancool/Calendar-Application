@@ -41,3 +41,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Generated calendar exports
+*.csv
+*.ical
+*.pdf
+*.doc
+*.xyz

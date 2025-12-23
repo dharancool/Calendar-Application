@@ -5,6 +5,7 @@ import calendar.controller.commands.CopyEventsBetweenCommand;
 import calendar.controller.commands.CopyEventsOnDateCommand;
 import calendar.controller.commands.CreateCalendarCommand;
 import calendar.controller.commands.EditCalendarCommand;
+import calendar.controller.commands.ShowCalendarDashboardCommand;
 import calendar.controller.commands.UseCalendarCommand;
 import calendar.controller.parsers.CreateEventParser;
 import calendar.controller.parsers.EditEventParser;
@@ -43,6 +44,10 @@ public class CommandFactory {
     parsers.add(createParser(
         cmd -> cmd.startsWith("use calendar "),
         (cmd, ctx) -> UseCalendarCommand.parse(cmd, ctx)));
+
+    parsers.add(createParser(
+        cmd -> cmd.startsWith("show calendar dashboard from "),
+        (cmd, ctx) -> ShowCalendarDashboardCommand.parse(cmd, ctx)));
 
     parsers.add(createParser(
         cmd -> cmd.startsWith("copy event ") && cmd.contains(" on "),

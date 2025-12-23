@@ -28,6 +28,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
@@ -44,7 +45,18 @@ public class CalendarGuiView extends JFrame {
   private JLabel monthYearLabel;
   private JLabel activeCalendarLabel;
   private JPanel eventListPanel;
-  private String activeCalendarColor;
+  private DashboardPanel dashboardPanel; // Added dashboard panel
+
+
+  private static final Color PRIMARY_COLOR = new Color(0, 0, 0);
+  private static final Color SECONDARY_COLOR = new Color(80, 80, 80);
+  private static final Color BACKGROUND_COLOR = new Color(255, 255, 255);
+  private static final Color SELECTED_COLOR = new Color(200, 220, 255);
+  private static final Color TODAY_COLOR = new Color(255, 255, 200);
+  private static final Color HOVER_COLOR = new Color(240, 240, 240);
+  private static final Color BORDER_COLOR = new Color(200, 200, 200);
+  private static final Color TEXT_PRIMARY = new Color(0, 0, 0);
+  private static final Color TEXT_SECONDARY = new Color(100, 100, 100);
 
   /**
    * Creates a new calendar GUI view.
@@ -55,7 +67,6 @@ public class CalendarGuiView extends JFrame {
     this.controller = controller;
     this.currentMonth = YearMonth.now();
     this.selectedDate = LocalDate.now();
-    this.activeCalendarColor = "#3B82F6";
 
     setupFrame();
     createMenuBar();
@@ -70,39 +81,53 @@ public class CalendarGuiView extends JFrame {
   private void setupFrame() {
     setTitle("Virtual Calendar Application");
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    setMinimumSize(new Dimension(1000, 700));
+    setMinimumSize(new Dimension(1100, 750));
     setLocationRelativeTo(null);
+    getContentPane().setBackground(BACKGROUND_COLOR);
   }
 
   /**
    * Creates the menu bar with calendar and event operations.
    */
   private void createMenuBar() {
+    JMenuBar menuBar = new JMenuBar();
+    menuBar.setBackground(Color.WHITE);
+    menuBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR));
+
+    // Calendar Menu
+    JMenu calendarMenu = new JMenu("Calendar");
+    calendarMenu.setForeground(TEXT_PRIMARY);
 
     JMenuItem createCalendarItem = new JMenuItem("Create New Calendar");
     createCalendarItem.addActionListener(e -> showCreateCalendarDialog());
+
     JMenuItem switchCalendarItem = new JMenuItem("Switch Calendar");
     switchCalendarItem.addActionListener(e -> showSwitchCalendarDialog());
+
     JMenuItem editCalendarItem = new JMenuItem("Edit Calendar");
     editCalendarItem.addActionListener(e -> showEditCalendarDialog());
+
     JMenuItem exportItem = new JMenuItem("Export Calendar");
     exportItem.addActionListener(e -> showExportDialog());
-    JMenu calendarMenu = new JMenu("Calendar");
+
     calendarMenu.add(createCalendarItem);
     calendarMenu.add(switchCalendarItem);
     calendarMenu.add(editCalendarItem);
     calendarMenu.addSeparator();
     calendarMenu.add(exportItem);
 
-
+    // Event Menu
     JMenu eventMenu = new JMenu("Event");
+    eventMenu.setForeground(TEXT_PRIMARY);
+
     JMenuItem createEventItem = new JMenuItem("Create Event");
     createEventItem.addActionListener(e -> showCreateEventDialog());
+
     JMenuItem createRecurringItem = new JMenuItem("Create Recurring Event");
     createRecurringItem.addActionListener(e -> showCreateRecurringEventDialog());
+
     eventMenu.add(createEventItem);
     eventMenu.add(createRecurringItem);
-    JMenuBar menuBar = new JMenuBar();
 
     menuBar.add(calendarMenu);
     menuBar.add(eventMenu);
@@ -113,84 +138,167 @@ public class CalendarGuiView extends JFrame {
    * Creates the main layout with month view and event list.
    */
   private void createMainLayout() {
-    JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
-    mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
+    mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+    mainPanel.setBackground(BACKGROUND_COLOR);
 
-
+    // Top Panel with active calendar info
     JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    topPanel.setBackground(BACKGROUND_COLOR);
     activeCalendarLabel = new JLabel("Active Calendar: None");
     activeCalendarLabel.setFont(new Font("Arial", Font.BOLD, 14));
+    activeCalendarLabel.setForeground(TEXT_PRIMARY);
     topPanel.add(activeCalendarLabel);
 
-
-
-
-
-    monthViewPanel = new JPanel(new GridLayout(7, 7, 5, 5));
-    monthViewPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-
-
-    JPanel rightPanel = new JPanel(new BorderLayout());
-    rightPanel.setPreferredSize(new Dimension(300, 0));
-    rightPanel.setBorder(BorderFactory.createTitledBorder("Events on Selected Day"));
-
-    eventListPanel = new JPanel();
-    eventListPanel.setLayout(new BoxLayout(eventListPanel, BoxLayout.Y_AXIS));
-    JScrollPane eventScrollPane = new JScrollPane(eventListPanel);
-    rightPanel.add(eventScrollPane, BorderLayout.CENTER);
-
-    JPanel eventButtonPanel = new JPanel(new FlowLayout());
-    JButton addEventButton = new JButton("Add Event");
-    addEventButton.addActionListener(e -> showCreateEventDialog());
-    JButton editEventButton = new JButton("Edit Events");
-    editEventButton.addActionListener(e -> showEditEventsDialog());
-    eventButtonPanel.add(addEventButton);
-    eventButtonPanel.add(editEventButton);
-
-    rightPanel.add(eventButtonPanel, BorderLayout.SOUTH);
-
-
-    JPanel centerPanel = new JPanel(new BorderLayout());
-    JPanel navigationPanel = createNavigationPanel();
-    centerPanel.add(navigationPanel, BorderLayout.NORTH);
-    centerPanel.add(monthViewPanel, BorderLayout.CENTER);
-
-
     mainPanel.add(topPanel, BorderLayout.NORTH);
-    mainPanel.add(centerPanel, BorderLayout.CENTER);
-    mainPanel.add(rightPanel, BorderLayout.EAST);
+
+    JTabbedPane tabbedPane = new JTabbedPane();
+    tabbedPane.setFont(new Font("Arial", Font.PLAIN, 12));
+
+    // Calendar Tab
+    JPanel calendarTab = createCalendarTab();
+    tabbedPane.addTab("Calendar", calendarTab);
+
+    // Dashboard Tab
+    dashboardPanel = new DashboardPanel(controller);
+    tabbedPane.addTab("Dashboard", dashboardPanel);
+
+    mainPanel.add(tabbedPane, BorderLayout.CENTER);
 
     add(mainPanel);
+  }
+
+  /**
+   * Creates the calendar tab with month view and event list.
+   */
+  private JPanel createCalendarTab() {
+    JPanel calendarTab = new JPanel(new BorderLayout(15, 15));
+    calendarTab.setBackground(BACKGROUND_COLOR);
+
+    // Center Panel with calendar
+    JPanel centerPanel = new JPanel(new BorderLayout());
+    centerPanel.setBackground(Color.WHITE);
+    centerPanel.setBorder(BorderFactory.createCompoundBorder(
+        BorderFactory.createLineBorder(BORDER_COLOR, 1),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
+
+    // Navigation Panel
+    JPanel navigationPanel = createNavigationPanel();
+    centerPanel.add(navigationPanel, BorderLayout.NORTH);
+
+    // Month View Panel
+    monthViewPanel = new JPanel(new GridLayout(7, 7, 2, 2));
+    monthViewPanel.setBackground(Color.WHITE);
+    monthViewPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    centerPanel.add(monthViewPanel, BorderLayout.CENTER);
+
+    // Right Panel with events
+    JPanel rightPanel = new JPanel(new BorderLayout());
+    rightPanel.setPreferredSize(new Dimension(320, 0));
+    rightPanel.setBackground(Color.WHITE);
+    rightPanel.setBorder(BorderFactory.createCompoundBorder(
+        BorderFactory.createLineBorder(BORDER_COLOR, 1),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
+
+    // Events title
+    JLabel eventsTitle = new JLabel("Events on Selected Day");
+    eventsTitle.setFont(new Font("Arial", Font.BOLD, 14));
+    eventsTitle.setForeground(TEXT_PRIMARY);
+    eventsTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+    rightPanel.add(eventsTitle, BorderLayout.NORTH);
+
+    // Events list
+    eventListPanel = new JPanel();
+    eventListPanel.setLayout(new BoxLayout(eventListPanel, BoxLayout.Y_AXIS));
+    eventListPanel.setBackground(Color.WHITE);
+    JScrollPane eventScrollPane = new JScrollPane(eventListPanel);
+    eventScrollPane.setBorder(null);
+    eventScrollPane.setBackground(Color.WHITE);
+    rightPanel.add(eventScrollPane, BorderLayout.CENTER);
+
+    // Event buttons
+    JPanel eventButtonPanel = new JPanel(new FlowLayout());
+    eventButtonPanel.setBackground(Color.WHITE);
+
+    JButton addEventButton = createStyledButton("Add Event", PRIMARY_COLOR);
+    addEventButton.addActionListener(e -> showCreateEventDialog());
+
+    JButton editEventButton = createStyledButton("Edit Events", SECONDARY_COLOR);
+    editEventButton.addActionListener(e -> showEditEventsDialog());
+
+    eventButtonPanel.add(addEventButton);
+    eventButtonPanel.add(editEventButton);
+    rightPanel.add(eventButtonPanel, BorderLayout.SOUTH);
+
+    calendarTab.add(centerPanel, BorderLayout.CENTER);
+    calendarTab.add(rightPanel, BorderLayout.EAST);
+
+    return calendarTab;
+  }
+
+  /**
+   * Creates a styled button with the given text and color.
+   */
+  private JButton createStyledButton(String text, Color bgColor) {
+    JButton button = new JButton(text);
+    button.setBackground(Color.WHITE);
+    button.setForeground(Color.BLACK);
+    button.setFocusPainted(false);
+    button.setBorderPainted(true);
+    button.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+    button.setFont(new Font("Arial", Font.BOLD, 12));
+    button.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+    button.setPreferredSize(new Dimension(110, 35));
+    button.setOpaque(true);
+
+    button.addMouseListener(new MouseAdapter() {
+      @Override
+      public void mouseEntered(MouseEvent e) {
+        button.setBackground(new Color(230, 230, 230));
+      }
+
+      @Override
+      public void mouseExited(MouseEvent e) {
+        button.setBackground(Color.WHITE);
+      }
+    });
+
+    return button;
   }
 
   /**
    * Creates the navigation panel for month traversal.
    */
   private JPanel createNavigationPanel() {
-    JButton prevButton = new JButton("<< Previous");
+    JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
+    navPanel.setBackground(Color.WHITE);
+
+    JButton prevButton = createStyledButton("◄ Previous", PRIMARY_COLOR);
     prevButton.addActionListener(e -> {
       currentMonth = currentMonth.minusMonths(1);
       updateMonthView();
     });
 
     monthYearLabel = new JLabel();
-    monthYearLabel.setFont(new Font("Arial", Font.BOLD, 18));
+    monthYearLabel.setFont(new Font("Arial", Font.BOLD, 20));
+    monthYearLabel.setForeground(TEXT_PRIMARY);
     monthYearLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
-    JButton nextButton = new JButton("Next >>");
+    JButton nextButton = createStyledButton("Next ►", PRIMARY_COLOR);
     nextButton.addActionListener(e -> {
       currentMonth = currentMonth.plusMonths(1);
       updateMonthView();
     });
 
-    JButton todayButton = new JButton("Today");
+    JButton todayButton = createStyledButton("Today", SECONDARY_COLOR);
     todayButton.addActionListener(e -> {
       currentMonth = YearMonth.now();
       selectedDate = LocalDate.now();
       updateMonthView();
       updateEventList();
     });
-    JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
 
     navPanel.add(prevButton);
     navPanel.add(monthYearLabel);
@@ -206,36 +314,42 @@ public class CalendarGuiView extends JFrame {
   public void updateMonthView() {
     monthViewPanel.removeAll();
 
-
     String monthName = currentMonth.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
     monthYearLabel.setText(monthName + " " + currentMonth.getYear());
-
 
     String[] dayHeaders = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
     for (String day : dayHeaders) {
       JLabel label = new JLabel(day, SwingConstants.CENTER);
       label.setFont(new Font("Arial", Font.BOLD, 12));
-      label.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+      label.setForeground(Color.BLACK);
+      label.setBackground(new Color(240, 240, 240));
+      label.setOpaque(true);
+      label.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 1));
       monthViewPanel.add(label);
     }
-
 
     LocalDate firstOfMonth = currentMonth.atDay(1);
     int daysInMonth = currentMonth.lengthOfMonth();
     int dayOfWeek = firstOfMonth.getDayOfWeek().getValue() % 7;
 
-
     for (int i = 0; i < dayOfWeek; i++) {
       JPanel emptyPanel = new JPanel();
-      emptyPanel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+      emptyPanel.setBackground(Color.WHITE);
       monthViewPanel.add(emptyPanel);
     }
-
 
     for (int day = 1; day <= daysInMonth; day++) {
       LocalDate date = currentMonth.atDay(day);
       JPanel dayPanel = createDayPanel(date);
       monthViewPanel.add(dayPanel);
+    }
+
+    int totalCells = dayOfWeek + daysInMonth;
+    int remainingCells = 42 - totalCells;
+    for (int i = 0; i < remainingCells; i++) {
+      JPanel emptyPanel = new JPanel();
+      emptyPanel.setBackground(Color.WHITE);
+      monthViewPanel.add(emptyPanel);
     }
 
     monthViewPanel.revalidate();
@@ -247,33 +361,42 @@ public class CalendarGuiView extends JFrame {
    */
   private JPanel createDayPanel(LocalDate date) {
     JPanel panel = new JPanel(new BorderLayout());
-    panel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
-
+    panel.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 1));
+    panel.setPreferredSize(new Dimension(0, 80));
 
     if (date.equals(selectedDate)) {
-      panel.setBackground(new Color(220, 240, 255));
-      panel.setBorder(BorderFactory.createLineBorder(Color.BLUE, 2));
+      panel.setBackground(SELECTED_COLOR);
+      panel.setBorder(BorderFactory.createLineBorder(PRIMARY_COLOR, 2));
     } else if (date.equals(LocalDate.now())) {
-      panel.setBackground(new Color(255, 255, 220));
+      panel.setBackground(TODAY_COLOR);
     } else {
       panel.setBackground(Color.WHITE);
     }
 
-
     JLabel dayLabel = new JLabel(String.valueOf(date.getDayOfMonth()));
     dayLabel.setHorizontalAlignment(SwingConstants.CENTER);
     dayLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+    dayLabel.setForeground(TEXT_PRIMARY);
+    dayLabel.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 0));
     panel.add(dayLabel, BorderLayout.NORTH);
-
 
     int eventCount = controller.getEventCountForDate(date);
     if (eventCount > 0) {
-      JLabel eventLabel = new JLabel(eventCount + " event(s)", SwingConstants.CENTER);
+      JLabel eventLabel = new JLabel(eventCount + " event" + (eventCount > 1 ? "s" : ""));
+      eventLabel.setHorizontalAlignment(SwingConstants.CENTER);
       eventLabel.setFont(new Font("Arial", Font.PLAIN, 10));
-      eventLabel.setForeground(Color.BLUE);
+      eventLabel.setForeground(PRIMARY_COLOR);
       panel.add(eventLabel, BorderLayout.CENTER);
-    }
 
+      JPanel dotPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 2, 2));
+      dotPanel.setOpaque(false);
+      for (int i = 0; i < Math.min(eventCount, 3); i++) {
+        JLabel dot = new JLabel("•");
+        dot.setForeground(PRIMARY_COLOR);
+        dotPanel.add(dot);
+      }
+      panel.add(dotPanel, BorderLayout.SOUTH);
+    }
 
     panel.addMouseListener(new MouseAdapter() {
       @Override
@@ -286,7 +409,7 @@ public class CalendarGuiView extends JFrame {
       @Override
       public void mouseEntered(MouseEvent e) {
         if (!date.equals(selectedDate)) {
-          panel.setBackground(new Color(240, 240, 240));
+          panel.setBackground(HOVER_COLOR);
         }
       }
 
@@ -294,7 +417,7 @@ public class CalendarGuiView extends JFrame {
       public void mouseExited(MouseEvent e) {
         if (!date.equals(selectedDate)) {
           if (date.equals(LocalDate.now())) {
-            panel.setBackground(new Color(255, 255, 220));
+            panel.setBackground(TODAY_COLOR);
           } else {
             panel.setBackground(Color.WHITE);
           }
@@ -302,6 +425,7 @@ public class CalendarGuiView extends JFrame {
       }
     });
 
+    panel.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
     return panel;
   }
 
@@ -312,17 +436,21 @@ public class CalendarGuiView extends JFrame {
     eventListPanel.removeAll();
 
     if (selectedDate == null) {
-      eventListPanel.add(new JLabel("No date selected"));
+      JLabel noDateLabel = new JLabel("No date selected");
+      noDateLabel.setForeground(TEXT_SECONDARY);
+      eventListPanel.add(noDateLabel);
     } else {
       List<Ievent> events = controller.getEventsForDate(selectedDate);
 
       if (events.isEmpty()) {
-        eventListPanel.add(new JLabel("No events on this day"));
+        JLabel noEventsLabel = new JLabel("No events on this day");
+        noEventsLabel.setForeground(TEXT_SECONDARY);
+        eventListPanel.add(noEventsLabel);
       } else {
         for (Ievent event : events) {
           JPanel eventPanel = createEventPanel(event);
           eventListPanel.add(eventPanel);
-          eventListPanel.add(Box.createRigidArea(new Dimension(0, 5)));
+          eventListPanel.add(Box.createRigidArea(new Dimension(0, 8)));
         }
       }
     }
@@ -338,36 +466,44 @@ public class CalendarGuiView extends JFrame {
     JPanel panel = new JPanel();
     panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
     panel.setBorder(BorderFactory.createCompoundBorder(
-        BorderFactory.createLineBorder(Color.GRAY),
-        BorderFactory.createEmptyBorder(5, 5, 5, 5)));
-    panel.setBackground(Color.WHITE);
+        BorderFactory.createLineBorder(BORDER_COLOR, 1),
+        BorderFactory.createEmptyBorder(8, 8, 8, 8)));
+    panel.setBackground(BACKGROUND_COLOR);
+    panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
 
     JLabel subjectLabel = new JLabel(event.getSubject());
     subjectLabel.setFont(new Font("Arial", Font.BOLD, 12));
+    subjectLabel.setForeground(TEXT_PRIMARY);
     subjectLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
     String timeStr = event.getStartDateTime().toLocalTime().toString();
     if (event.getEndDateTime() != null) {
       timeStr += " - " + event.getEndDateTime().toLocalTime().toString();
     }
-    JLabel timeLabel = new JLabel(timeStr);
-    timeLabel.setFont(new Font("Arial", Font.PLAIN, 10));
+    JLabel timeLabel = new JLabel("Time: " + timeStr);
+    timeLabel.setFont(new Font("Arial", Font.PLAIN, 11));
+    timeLabel.setForeground(TEXT_SECONDARY);
     timeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
     panel.add(subjectLabel);
+    panel.add(Box.createRigidArea(new Dimension(0, 4)));
     panel.add(timeLabel);
 
     if (event.getLocation() != null && !event.getLocation().isEmpty()) {
       JLabel locationLabel = new JLabel("Location: " + event.getLocation());
-      locationLabel.setFont(new Font("Arial", Font.PLAIN, 10));
+      locationLabel.setFont(new Font("Arial", Font.PLAIN, 11));
+      locationLabel.setForeground(TEXT_SECONDARY);
       locationLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+      panel.add(Box.createRigidArea(new Dimension(0, 2)));
       panel.add(locationLabel);
     }
 
     if (event.getDescription() != null && !event.getDescription().isEmpty()) {
-      JLabel descriptionLabel = new JLabel("Description: " + event.getDescription());
-      descriptionLabel.setFont(new Font("Arial", Font.PLAIN, 10));
+      JLabel descriptionLabel = new JLabel("Notes: " + event.getDescription());
+      descriptionLabel.setFont(new Font("Arial", Font.PLAIN, 11));
+      descriptionLabel.setForeground(TEXT_SECONDARY);
       descriptionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+      panel.add(Box.createRigidArea(new Dimension(0, 2)));
       panel.add(descriptionLabel);
     }
 
@@ -385,11 +521,11 @@ public class CalendarGuiView extends JFrame {
     }
     updateMonthView();
     updateEventList();
+    if (dashboardPanel != null) {
+      dashboardPanel.refresh();
+    }
   }
 
-  /**
-   * Shows create calendar dialog.
-   */
   private void showCreateCalendarDialog() {
     CreateCalendarDialog dialog = new CreateCalendarDialog(this);
     dialog.setVisible(true);
@@ -401,9 +537,6 @@ public class CalendarGuiView extends JFrame {
     }
   }
 
-  /**
-   * Shows switch calendar dialog.
-   */
   private void showSwitchCalendarDialog() {
     List<String> calendars = controller.getAvailableCalendars();
     if (calendars.isEmpty()) {
@@ -425,9 +558,6 @@ public class CalendarGuiView extends JFrame {
     }
   }
 
-  /**
-   * Shows edit calendar dialog.
-   */
   private void showEditCalendarDialog() {
     String activeCalendar = controller.getActiveCalendarName();
     if (activeCalendar == null) {
@@ -445,9 +575,6 @@ public class CalendarGuiView extends JFrame {
     }
   }
 
-  /**
-   * Shows create event dialog.
-   */
   private void showCreateEventDialog() {
     if (!controller.hasActiveCalendar()) {
       showError("Please select or create a calendar first.");
@@ -462,9 +589,6 @@ public class CalendarGuiView extends JFrame {
     }
   }
 
-  /**
-   * Shows create recurring event dialog.
-   */
   private void showCreateRecurringEventDialog() {
     if (!controller.hasActiveCalendar()) {
       showError("Please select or create a calendar first.");
@@ -479,9 +603,6 @@ public class CalendarGuiView extends JFrame {
     }
   }
 
-  /**
-   * Shows edit events dialog.
-   */
   private void showEditEventsDialog() {
     if (!controller.hasActiveCalendar()) {
       showError("Please select or create a calendar first.");
@@ -490,7 +611,7 @@ public class CalendarGuiView extends JFrame {
 
     List<Ievent> events = controller.getEventsForDate(selectedDate);
     if (events.isEmpty()) {
-      showError("No events on selected date.");
+      showError("No events on selected date to edit.");
       return;
     }
 
@@ -502,38 +623,38 @@ public class CalendarGuiView extends JFrame {
     }
   }
 
-  /**
-   * Shows export dialog.
-   */
   private void showExportDialog() {
     if (!controller.hasActiveCalendar()) {
       showError("Please select or create a calendar first.");
       return;
     }
 
-    String[] options = {"CSV Format", "iCal Format"};
+    String filename = JOptionPane.showInputDialog(this, "Enter filename:");
+    if (filename == null || filename.trim().isEmpty()) {
+      return;
+    }
+
+    String[] options = {"CSV", "iCal"};
     int choice = JOptionPane.showOptionDialog(
         this,
         "Select export format:",
-        "Export Calendar",
+        "Export Format",
         JOptionPane.DEFAULT_OPTION,
         JOptionPane.QUESTION_MESSAGE,
         null,
         options,
         options[0]);
 
-    if (choice != -1) {
-      String filename = JOptionPane.showInputDialog(this,
-          "Enter filename:");
-      if (filename != null && !filename.trim().isEmpty()) {
-        String format = (choice == 0) ? "csv" : "ical";
-        controller.handleExport(filename, format);
-      }
+    if (choice >= 0) {
+      String format = options[choice].toLowerCase();
+      controller.handleExport(filename, format);
     }
   }
 
   /**
-   * Shows success message.
+   * Method to show message.
+   *
+   * @param message message as argument.
    */
   public void showMessage(String message) {
     JOptionPane.showMessageDialog(this, message, "Success",
@@ -541,19 +662,20 @@ public class CalendarGuiView extends JFrame {
   }
 
   /**
-   * Shows error message.
+   * Method to show error message.
+   *
+   * @param error error message as argument.
    */
+
   public void showError(String error) {
     JOptionPane.showMessageDialog(this, error, "Error",
         JOptionPane.ERROR_MESSAGE);
   }
 
   /**
-   * Displays the GUI.
+   * Method to display message.
    */
   public void display() {
     setVisible(true);
-    toFront();
-    requestFocus();
   }
 }

@@ -1,114 +1,255 @@
-# Overview
+# Calendar Management Application
+![img.png](img.png)
 
-In this iteration of this project, you will build a view
-for the calendar application, featuring a graphical user interface.
-This will allow a user to interactively create,edit, and view events in
-a digital calendar. The result of this iteration will be a calendar that
-a user can interact with in a text-based interface, a GUI, as well as use scripting in headless mode.
+## 🎯 Project Overview
 
-# 1 Graphical View
+This calendar application was developed as part of a software engineering course to showcase clean code practices and robust software architecture. It supports multiple calendars with different timezones, recurring events, event analytics, and exports to industry-standard formats (CSV and iCal).
 
-## 1.1 General Constraints
+### Key Features
 
-1. You must use the Java Swing library to build the user interface of this application. To this end, you can use the examples discussed in the view module and any class in the official Java Swing library. You are not allowed to use any component or class that is not part of the JDK. 
+- **Multi-Calendar Management**: Create and manage multiple calendars with independent timezones
+- **Flexible Event Creation**: Support for single events, recurring events with custom patterns
+- **Calendar Analytics Dashboard**: Comprehensive analytics including busiest days, event distribution by weekday/week/month, and online vs offline event tracking
+- **Cross-Calendar Operations**: Copy events between calendars with automatic timezone conversion
+- **Multiple Interfaces**: GUI (Swing), interactive CLI, and headless script execution
+- **Export Capabilities**: Export calendars to CSV (Google Calendar compatible) and iCal format (Apple Calendar, Outlook compatible)
+- **Smart Conflict Detection**: Prevents overlapping events with intelligent time conflict checking
 
-2. The GUI should, at a minimum, support a *month view* of a calendar. A month view shows all the days of the current month. A user can navigate to another month in the future or in the past. You are free to add more views (e.g., weekly view, days view, etc.).
+## 🏗️ Architecture & Design
 
-3. The GUI must expose features listed and described in the next section.
+### MVC Architecture
 
-4. The GUI should have support for multiple calendars in any timezone chosen by the user.
+The application strictly follows the Model-View-Controller pattern:
 
-5. You are expected to handle invalid user input via the GUI gracefully. Graceful error handling means that you must detect the cause of the error and inform the user with a useful message that does not leak implementation details but lets the user know how to fix the error.
+- **Model**: `Calendar`, `Event`, `EventSeries`, `CalendarManager`, `DashboardAnalytics`
+- **View**: `CalendarGuiView`, `InteractiveView`, `HeadlessView`, `DashboardPanel`
+- **Controller**: `CalendarController`, `GuiController`, `CommandFactory`
 
-6. The layout of the UI should be reasonable. Things should be in proper proportion, and laid out in a reasonable manner. **Buttons/text fields/labels that are oversized, or haphazardly arranged, even if functional, will result in a point deduction.**
+### SOLID Principles
 
-7. Each user interaction or user input must be reasonably user-friendly  (e.g. making the user type something when a less error-prone method is  possible is not good UI design). We do not expect snazzy, sophisticated  user-friendly programs. Our standard is: can a user unfamiliar with your code and technical documentation operate the program correctly **without reading your code and technical documentation?**
+**Single Responsibility Principle**
+- Each class has one well-defined responsibility (e.g., `CalendarManager` manages calendars, `DashboardAnalytics` computes metrics)
 
-8. Keep in mind that this is a graphical user interface for your program.  It is not a graphical way to use the same interaction as the text mode. The expectations of the user, and what the user is expected to enter, are not the same as when specifying script commands!
+**Open/Closed Principle**
+- New export formats can be added via `IcalendarExporter` interface without modifying existing code
+- New commands can be added via `IcalendarCommand` interface
 
-## 1.2 Expected Feature Set
+**Liskov Substitution Principle**
+- All implementations of `Icalendar` and `IcalendarExporter` are fully interchangeable
 
-The following features must be usable via your graphical user interface.
+**Interface Segregation Principle**
+- Focused interfaces: `Icalendar`, `IcalendarManager`, `IcalendarExporter`, `Ievent`
 
-1. A user should be able to create a new calendar for a particular timezone.
+**Dependency Inversion Principle**
+- Controllers depend on abstractions (interfaces) rather than concrete implementations
 
-2. A user should be able to select a calendar and create, edit, view events for the selected calendar.
+### Design Patterns
 
-3. A user should know which calendar they are on when interacting with the GUI. The way you distinguish a calendar is upto you. One example would be to color code the different calendars.
+- **Command Pattern**: Text commands are encapsulated as command objects with factory pattern for creation
+- **Strategy Pattern**: Export formats implemented as interchangeable strategies
+- **Facade Pattern**: `CalendarManager` provides simplified interface for complex multi-calendar operations
+- **Mediator Pattern**: `GuiController` mediates between view components and model
 
-4. A user should not be forced to create a new calendar. Instead, the GUI should allow a user to work with a default calendar in the user's current timezone based on their system setting.
+## 🚀 Getting Started
 
-5. A user should be able to select a specific day of a month and view all events scheduled on that day in the calendar's timezone.
+### Prerequisites
 
-6. A user should be able to create a new event on a selected day of a month. The event can be a single or recurring event. For recurring events, a user should be able to specify the weekdays on which the event will repeat and the frequency in terms of number of occurrences or until an end date.
+- Java Development Kit (JDK) 11 or higher
+- Gradle 7.0+ (wrapper included)
 
-7. A user should be able to select a specific day of a month and edit events.
+### Building the Application
 
-The user should be able to identify a single event and edit it. The user should also be able to identify multiple events with the same name, possibly from a user-specific point in time, and edit them together.
+```bash
+# On macOS/Linux
+./gradlew clean build jar
+
+# On Windows
+gradlew.bat clean build jar
+```
+
+This creates the executable JAR: `build/libs/calendar-1.0-SNAPSHOT.jar`
+
+### Running the Application
+
+**GUI Mode (Default)**
+```bash
+java -jar build/libs/calendar-1.0-SNAPSHOT.jar
+```
+Or simply double-click the JAR file.
+
+**Interactive CLI Mode**
+```bash
+java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode interactive
+```
+
+**Headless Script Mode**
+```bash
+java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode headless res/commands.txt
+```
+
+## 📊 Calendar Analytics Dashboard
+
+The dashboard feature provides comprehensive analytics for any date range:
+
+- **Total event count** and breakdown by subject
+- **Weekly and monthly distribution** of events
+- **Weekday analysis** showing event patterns across days of the week
+- **Average events per day** in the selected period
+- **Busiest and least busy days** identification
+- **Online vs offline event percentage** (events with location "online" are tracked separately)
+
+### Using Dashboard
+
+**GUI**: Navigate to the "Dashboard" tab, select date range, and view comprehensive metrics
+
+**CLI**:
+```bash
+show calendar dashboard from 2025-01-01 to 2025-01-31
+```
+
+## 🧪 Testing
+
+The project includes comprehensive JUnit 4 test coverage:
+
+```bash
+# Run all tests
+./gradlew test
+
+# View coverage report
+./gradlew jacocoTestReport
+# Report available at: build/reports/jacoco/test/html/index.html
+
+# Run mutation testing
+./gradlew pitest
+# Report available at: build/reports/pitest/index.html
+```
+
+### Test Coverage
+
+- **Model Layer**: Complete coverage of business logic, edge cases, and error conditions
+- **Controller Layer**: Command parsing, execution, and state management
+- **Non-GUI Tests**: All tests are designed to run without GUI pop-ups for CI/CD compatibility
+
+## 📂 Project Structure
+
+```
+calendar/
+├── src/
+│   ├── main/java/
+│   │   ├── calendar/
+│   │   │   ├── model/           # Business logic and data models
+│   │   │   │   ├── Calendar.java
+│   │   │   │   ├── Event.java
+│   │   │   │   ├── EventSeries.java
+│   │   │   │   ├── CalendarManager.java
+│   │   │   │   └── DashboardAnalytics.java
+│   │   │   ├── controller/      # Command processing and coordination
+│   │   │   │   ├── CalendarController.java
+│   │   │   │   ├── GuiController.java
+│   │   │   │   ├── CommandFactory.java
+│   │   │   │   └── commands/    # Individual command implementations
+│   │   │   └── view/            # User interface components
+│   │   │       ├── CalendarGuiView.java
+│   │   │       ├── DashboardPanel.java
+│   │   │       ├── InteractiveView.java
+│   │   │       └── HeadlessView.java
+│   │   └── CalendarRunner.java  # Application entry point
+│   └── test/java/               # Comprehensive test suite
+│       ├── model/
+│       └── controller/
+├── res/                         # Resources and sample scripts
+├── build.gradle                 # Build configuration
+└── README.md
+```
+
+## 💡 Technical Highlights
+
+### HashMap-Based Event Storage
+Events are stored using `HashMap<String, Ievent>` with composite keys (`subject|startTime|endTime`) for O(1) lookup performance and natural duplicate prevention.
+
+### Timezone-Aware Operations
+All calendars maintain their own timezone context. Cross-calendar event copying automatically handles timezone conversion using Java's `ZonedDateTime` API.
+
+### Recurring Event Generation
+Recurring events are generated as individual event instances with shared `seriesId`, allowing independent editing while maintaining series relationships.
+
+### Industry-Standard Export
+- **CSV Export**: Google Calendar compatible format
+- **iCal Export**: RFC 5545 compliant format compatible with Apple Calendar, Outlook, and other iCalendar-supporting applications
+
+## 📚 Documentation
+
+- [USEME.md](USEME.md) - Comprehensive user guide with examples for all features
+- [Design_Updates.md](Design_Updates.md) - Detailed design decisions and justifications
+- Javadoc comments throughout codebase
+
+## 🛠️ Development Tools
+
+- **Build Tool**: Gradle 8.12.1
+- **Testing**: JUnit 4.13.2
+- **Code Quality**: Checkstyle for style enforcement
+- **Coverage**: JaCoCo for test coverage analysis
+- **Mutation Testing**: PITest for test quality validation
+
+## 📝 Sample Commands
+
+```bash
+# Create a calendar
+create calendar --name Work --timezone America/New_York
+
+# Switch to calendar
+use calendar --name Work
+
+# Create an event
+create event "Team Meeting" from 2025-01-20T14:00 to 2025-01-20T15:00
+
+# Create recurring event
+create event "Daily Standup" from 2025-01-20T09:00 to 2025-01-20T09:30 repeats MTWRF for 20 times
+
+# View analytics
+show calendar dashboard from 2025-01-01 to 2025-01-31
+
+# Export calendar
+export cal work_calendar.ical
+```
+
+## 🎓 Learning Outcomes
+
+This project demonstrates:
+- Deep understanding of object-oriented design principles (SOLID)
+- Proficiency in design patterns (Command, Strategy, Facade, Mediator)
+- Experience with MVC architecture in both GUI and CLI contexts
+- Test-driven development with comprehensive test coverage
+- Clean code practices and maintainable software architecture
+- Working with dates, times, and timezones in Java
+- GUI development with Java Swing
 
 
-## 1.3 Design Considerations
+## Future Enhancements:
 
-Carefully design the interaction between a view and a controller,
-and formalize the interactions with view and controller interfaces.
-You may design a single controller that manages the program in
-interactive, headless and GUI modes. Different controllers for different views are also possible if the views are very different from each other.
-However, be mindful of the MVC principles and separation between  the model, view and controller. When designing, always ask: "can I change one part with no/minimal changes to the others?"
 
-## 1.4 Testing
+Phase 1: RESTful API Development
 
-Think carefully about which parts of the program require testing. For example, you are not expected to test whether a particular button click produces the desired result. In that sense, testing the actual GUI is optional. However, you should test whether the controller does what it is supposed to in reaction to this happening.
+- Migrate core business logic to Spring Boot application
+- Implement RESTful endpoints for all calendar operations
+- Add Spring Security for authentication and authorization
+- Integrate JWT tokens for stateless authentication
+- Implement rate limiting and API versioning
 
-# 2 Program Execution
 
-## 2.1 Creating a JAR File
+Phase 2: Database Integration
 
-A user should be able to run your application using a JAR file. To create a JAR file run the command ./gradlew jar. This will create a JAR file in the build/libs directory. You can run the jar using the command java -jar build/libs/JARNAME.jar. You can provide arguments after the jar file path.
+- Add PostgreSQL/MySQL for persistent storage
+- Implement JPA/Hibernate for ORM mapping
+- Design optimized database schema with proper indexing
+- Add full-text search capabilities
 
-You should assume that the user will run your program from this project's root. You must ensure that file paths that your program relies on are platform independent.
+## 📄 License
 
-## 2.2 Command-line arguments
+This project was developed as coursework and is available for educational purposes.
 
-Your program (from IntelliJ or the JAR file) should accept command-line inputs. Three command-line inputs are valid:
+---
 
-* `java -jar JARNAME.jar --mode headless path-of-script-file`: when invoked in this manner the program should open the script file, execute it and then exit. Invalid commands should be handled gracefully with appropriate error messages. This is how the program worked in the previous iteration.
-
-* `java -jar JARNAME.jar --mode interactive`: when invoked in this manner the program should open in an interactive text mode, allowing the user to type the script and execute it one line at a time. This is how the program worked in the previous iteration.
-
-* `java -jar JARNAME.jar`: when invoked in this manner the program should open the graphical user interface. This is what will happen if you simply double-click on the jar file.
-
-Any other command-line arguments are invalid: in these cases the program should display an error message suitably and quit.
-
-# 3 What to submit
-
-- Submit a res/ folder with the following:
-  - A screenshot showing your GUI. 
-  - A `Misc.md` file with the following information:
-    - `A list of changes to the design of your program, along with a brief justification of each. **Describing changes only in paragraph form will result in a point deduction.**
-    - Which features work and which do not. 
-    - Anything else you need us to know when we grade.
-  - A txt file, commands.txt, with the list of valid commands.
-  - A txt file, invalid.txt with a list of commands where at least one command is invalid.
-- A USEME.md file that contains:
-  - Instructions to run your program in different modes using examples.
-  - a bullet-point list of how to use your GUI to use each operation supported by your program. Screenshots would be helpful, but not necessary.
-- The main method must be in the class 'src/main/java/CalendarRunner.java'.
-- Complete the [anonymous peer evaluation survey](https://forms.gle/11qoosf7ukmVFWuT9). You do not need to take the survey if you are working alone.
-
-# Grading Criteria
-
-1. The completeness, layout, and behavior of your GUI.
-
-2. Whether your design aligns with MVC and SOLID principles.
-
-3. Whether you have addressed issues in the previous version.
-
-4. Well-structured and clean code with relevant documentation.
-
-5. Avoid code smells wherever relevant.
-
-6. Completeness and correctness of your tests as evidenced by running them and coverage metrics for the controller and model.
-
-7. Proper access modifiers.
-
-8. Expected formatting style.
+**Developers**: Gangatharan Idayachandiran, Kunal Juvvala
+**Course**: Programming Design Paradigm 
+**Year**: 2025

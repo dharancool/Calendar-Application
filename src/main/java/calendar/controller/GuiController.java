@@ -451,4 +451,13 @@ public class GuiController {
   public boolean hasActiveCalendar() {
     return calendarManager.getActiveCalendar() != null;
   }
+
+  /**
+   * Gets the active calendar.
+   *
+   * @return the active calendar, or null if none
+   */
+  public Icalendar getActiveCalendar() {
+    return calendarManager.getActiveCalendar();
+  }
 }

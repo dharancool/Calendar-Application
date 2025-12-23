@@ -1,539 +1,607 @@
 # Calendar Application - User Guide
 
-## Quick Start
+
+## Table of Contents
+
+1. [Getting Started](#getting-started)
+2. [GUI Mode](#gui-mode)
+3. [Command-Line Mode](#command-line-mode)
+4. [Calendar Analytics Dashboard](#calendar-analytics-dashboard)
+5. [Common Workflows](#common-workflows)
+6. [Troubleshooting](#troubleshooting)
+
+---
+
+## Getting Started
 
 ### Building the Application
 
-Build the JAR file using Gradle:
+First, build the JAR file using Gradle:
 
-\`\`\`bash
-# On Mac/Linux
+```bash
+# On macOS/Linux
 ./gradlew clean build jar
 
 # On Windows
 gradlew.bat clean build jar
-\`\`\`
+```
 
-This creates the JAR file: `build/libs/calendar-1.0-SNAPSHOT.jar`
+This creates the executable: `build/libs/calendar-1.0-SNAPSHOT.jar`
 
----
+### Running Modes
 
-## Running the Application
+The application supports three modes:
 
-The calendar application supports **three modes**:
-
-### 1. GUI Mode (Default)
-
-Launch the graphical user interface by running the JAR without arguments:
-
-\`\`\`bash
+**1. GUI Mode (Recommended for new users)**
+```bash
 java -jar build/libs/calendar-1.0-SNAPSHOT.jar
-\`\`\`
+```
+Or double-click the JAR file.
 
-Or simply **double-click** the JAR file on Mac or Windows.
-
-**What to Expect:**
-- A window will open showing a month view calendar
-- You can click on days to view events
-- Use the menu bar to create calendars and events
-- Navigation buttons to move between months
-
-**IMPORTANT:** The GUI window may take 2-3 seconds to appear. Be patient!
-
----
-
-### 2. Interactive Mode
-
-Type commands one at a time in an interactive terminal session:
-
-\`\`\`bash
+**2. Interactive CLI Mode**
+```bash
 java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode interactive
-\`\`\`
+```
 
-**Usage:**
-- Type commands and press Enter
-- The program responds immediately
-- Type `exit` to quit
-
----
-
-### 3. Headless Mode
-
-Execute commands from a script file:
-
-\`\`\`bash
+**3. Headless Script Mode**
+```bash
 java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode headless res/commands.txt
-\`\`\`
-
-**Requirements:**
-- Script file must end with `exit` command
-- See `res/commands.txt` for example scripts
-- See `res/invalid.txt` for examples of invalid commands
+```
 
 ---
 
-## GUI Mode - Complete Guide
+## GUI Mode
 
-### Starting the GUI
-
-**Method 1: Command Line**
-\`\`\`bash
-java -jar build/libs/calendar-1.0-SNAPSHOT.jar
-\`\`\`
-
-**Method 2: Double-Click**
-Simply double-click `calendar-1.0-SNAPSHOT.jar` in your file explorer
-
-**Method 3: From IntelliJ**
-1. Right-click `CalendarRunner.java`
-2. Select "Run 'CalendarRunner.main()'"
-3. GUI will open automatically (no arguments needed)
-
----
-
-### Using the GUI
-
-#### First Launch
+### First Launch
 
 When you first open the GUI:
-1. A **default calendar** is automatically created in your system timezone
-2. You'll see the current month displayed
-3. Today's date is highlighted in **yellow**
+1. A default calendar is automatically created in your system timezone
+2. The current month is displayed
+3. Today's date is highlighted in yellow
 4. The active calendar name appears at the top
-
----
 
 ### Calendar Management
 
-#### Create a New Calendar
+#### Creating a New Calendar
 
-**Steps:**
-1. Click **Calendar** → **Create New Calendar**
-2. Enter a calendar name (e.g., "Work", "Personal", "Family")
-3. Select timezone from dropdown (or type custom IANA timezone like "Europe/Paris")
+1. Click **Calendar → Create New Calendar**
+2. Enter a name (e.g., "Work", "Personal", "School")
+3. Select or type a timezone (e.g., "America/New_York", "Europe/London")
 4. Click **Create**
 
-**Result:** Calendar is created and automatically set as active.
+The new calendar becomes active automatically.
 
----
+#### Switching Between Calendars
 
-#### Switch Between Calendars
-
-**Steps:**
-1. Click **Calendar** → **Switch Calendar**
-2. Select a calendar from the list
+1. Click **Calendar → Switch Calendar**
+2. Select the calendar from the dropdown
 3. Click **OK**
 
-**Result:** The selected calendar becomes active. All operations now affect this calendar.
+All operations now apply to the selected calendar.
 
----
+#### Editing Calendar Properties
 
-#### Edit Calendar Properties
-
-**Steps:**
-1. Click **Calendar** → **Edit Calendar**
-2. Select property to edit:
-    - **name** - Change calendar name
-    - **timezone** - Change calendar timezone
-3. Enter new value
+1. Click **Calendar → Edit Calendar**
+2. Choose what to edit:
+    - **name**: Change the calendar name
+    - **timezone**: Update the timezone
+3. Enter the new value
 4. Click **Save**
 
-**Timezone Examples:**
-- `America/New_York` - Eastern Time
-- `America/Chicago` - Central Time
-- `America/Los_Angeles` - Pacific Time
-- `Europe/London` - UK Time
-- `Asia/Tokyo` - Japan Time
+#### Exporting a Calendar
 
----
-
-#### Export Calendar
-
-**Steps:**
-1. Ensure the calendar you want to export is active
-2. Click **Calendar** → **Export Calendar**
+1. Ensure the correct calendar is active
+2. Click **Calendar → Export Calendar**
 3. Choose format:
-    - **CSV Format** - Compatible with Google Calendar
-    - **iCal Format** - Compatible with Apple Calendar, Outlook, etc.
+    - **CSV**: Compatible with Google Calendar
+    - **iCal**: Compatible with Apple Calendar, Outlook, etc.
 4. Enter filename (extension added automatically)
 5. Click **OK**
 
-**Result:** File saved in project root directory. Success dialog shows full path.
-
----
+The file is saved in the project directory.
 
 ### Event Management
 
-#### Create a Single Event
+#### Creating a Single Event
 
-**Method 1: Using Menu**
-1. Click **Event** → **Create Event**
+**Using the Menu:**
+1. Click **Event → Create Event**
 
-**Method 2: Using Button**
-1. Select a date by clicking on it in the calendar
-2. Click **Add Event** button in the right panel
+**Using the Add Button:**
+1. Click a date in the calendar
+2. Click **Add Event** in the right panel
 
-**Fill in Event Details:**
-- **Subject** (required) - Event name
-- **Date** (YYYY-MM-DD format) - Pre-filled with selected date
-- **Start Time** (HH:MM format) - e.g., `09:00`
-- **End Time** (HH:MM format) - e.g., `10:00`
-- **All Day Event** - Check this for all-day events (8am-5pm)
-- **Location** (optional) - Where the event takes place
-- **Description** (optional) - Additional details
+**Fill in the details:**
+- **Subject** (required): Event name
+- **Date** (YYYY-MM-DD): Pre-filled with selected date
+- **Start Time** (HH:MM): e.g., 09:00
+- **End Time** (HH:MM): e.g., 10:00
+- **All Day Event**: Check for all-day events (8 AM - 5 PM)
+- **Location** (optional): Event location
+- **Description** (optional): Additional details
 
-**Click Create**
+Click **Create** to save.
 
-**Result:** Event appears in the calendar. Day shows event count badge.
+#### Creating a Recurring Event
 
----
-
-#### Create a Recurring Event
-
-**Steps:**
-1. Click **Event** → **Create Recurring Event**
-2. Fill in basic event details (same as single event)
-3. **Select Repeat Days:** Check boxes for days event should repeat
-    - Sun, Mon, Tue, Wed, Thu, Fri, Sat
-    - Example: Check Mon, Wed, Fri for MWF schedule
-4. **Choose Repeat Pattern:**
-    - **Repeat N times** - Select this and enter number (e.g., `10` times)
-    - **Until date** - Select this and enter end date (YYYY-MM-DD)
+1. Click **Event → Create Recurring Event**
+2. Fill in basic event details
+3. **Select Repeat Days**: Check boxes for days the event should repeat
+    - Example: Mon, Wed, Fri for a MWF class schedule
+4. **Choose Repeat Pattern**:
+    - **Repeat N times**: Enter number (e.g., 10)
+    - **Until date**: Enter end date (YYYY-MM-DD)
 5. Click **Create**
 
-**Result:** Multiple events created on selected days. Each occurrence shows in calendar.
+Multiple events are created on the selected days.
 
-**Example:**
-- Subject: "Team Standup"
-- Days: Mon, Tue, Wed, Thu, Fri (weekdays)
-- Pattern: Repeat 20 times
-- Result: 20 standup meetings on weekdays starting from selected date
+#### Viewing Events
 
----
+**Daily View:**
+1. Click any day in the calendar
+2. The day highlights in blue
+3. Events for that day appear in the right panel
 
-#### View Events
-
-**Viewing Events on a Day:**
-1. Click any day in the calendar grid
-2. Selected day highlights in **blue**
-3. Right panel shows all events for that day
-
-**Event Information Displayed:**
-- Event subject (title)
-- Time range (start - end)
+**Event Information Shows:**
+- Subject (title)
+- Time range
 - Location (if set)
 
-**Day Badges:**
-- Days with events show count: "X event(s)"
-- Hover over days to see highlight effect
+**Visual Indicators:**
+- Days with events show "X event(s)"
+- Today is highlighted in yellow
+- Selected day is highlighted in blue
 
----
+### Dashboard Analytics
 
-#### Edit Events
+#### Viewing Calendar Analytics
 
+1. Click the **Dashboard** tab at the top
+2. Select the date range:
+    - **From Date** (YYYY-MM-DD)
+    - **To Date** (YYYY-MM-DD)
+3. Click **Show Dashboard**
 
+The dashboard displays:
+- Total number of events
+- Events grouped by subject
+- Events by weekday (Sun-Sat)
+- Events by week number
+- Events by month
+- Average events per day
+- Busiest day and least busy day
+- Percentage of online vs offline events
 
 ### Navigation
 
-#### Month Navigation
-
-**Previous Month:**
-- Click **<< Previous** button
-
-**Next Month:**
-- Click **Next >>** button
-
-**Return to Current Month:**
-- Click **Today** button
-- This also selects today's date
+**Moving Between Months:**
+- Click **<< Previous** for previous month
+- Click **Next >>** for next month
+- Click **Today** to return to current month and today's date
 
 ---
 
+## Command-Line Mode
 
-## Command-Line Mode Guide
+### Interactive Mode
 
-### Interactive Mode Commands
+Launch interactive mode and type commands one at a time:
 
-All commands from headless mode work in interactive mode. Type one command at a time.
+```bash
+java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode interactive
+```
 
----
+Type `exit` to quit.
 
 ### Calendar Commands
 
-#### Create Calendar
-\`\`\`
+#### Create a Calendar
+
+```bash
 create calendar --name <name> --timezone <area/location>
-\`\`\`
+```
 
 **Examples:**
-\`\`\`
+```bash
 create calendar --name Work --timezone America/New_York
 create calendar --name Personal --timezone America/Los_Angeles
 create calendar --name Family --timezone Europe/London
-\`\`\`
-
----
+```
 
 #### Switch Active Calendar
-\`\`\`
+
+```bash
 use calendar --name <name>
-\`\`\`
+```
 
 **Example:**
-\`\`\`
+```bash
 use calendar --name Work
-\`\`\`
+```
 
-**Important:** You must use (activate) a calendar before creating events.
+**Important:** You must activate a calendar before creating events!
 
----
+#### Edit Calendar Properties
 
-#### Edit Calendar
-\`\`\`
+```bash
 edit calendar --name <name> --property <property> <value>
-\`\`\`
+```
 
 **Properties:** `name`, `timezone`
 
 **Examples:**
-\`\`\`
+```bash
 edit calendar --name Work --property timezone America/Chicago
 edit calendar --name OldName --property name NewName
-\`\`\`
-
----
+```
 
 ### Event Commands
 
-#### Create Single Event (Timed)
-\`\`\`
+#### Create a Timed Event
+
+```bash
 create event "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm
-\`\`\`
+```
 
 **Examples:**
-\`\`\`
+```bash
 create event "Team Meeting" from 2025-01-20T14:00 to 2025-01-20T15:00
-create event "Lunch with Client" from 2025-01-22T12:00 to 2025-01-22T13:30
-\`\`\`
+create event "Lunch" from 2025-01-22T12:00 to 2025-01-22T13:30
+```
 
----
+#### Create an All-Day Event
 
-#### Create All-Day Event
-\`\`\`
+```bash
 create event "<subject>" on YYYY-MM-DD
-\`\`\`
+```
 
-**Example:**
-\`\`\`
-create event "Company Holiday" on 2025-07-04
-create event "Conference Day" on 2025-03-15
-\`\`\`
+**Examples:**
+```bash
+create event "Holiday" on 2025-07-04
+create event "Conference" on 2025-03-15
+```
 
----
+#### Create a Recurring Event (N Times)
 
-#### Create Recurring Event (N Times)
-\`\`\`
+```bash
 create event "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm repeats <days> for N times
-\`\`\`
+```
 
 **Day Codes:**
-- U=Sunday, M=Monday, T=Tuesday, W=Wednesday, R=Thursday, F=Friday, S=Saturday
+- U = Sunday
+- M = Monday
+- T = Tuesday
+- W = Wednesday
+- R = Thursday
+- F = Friday
+- S = Saturday
 
 **Examples:**
-\`\`\`
-create event "Daily Standup" from 2025-01-20T09:00 to 2025-01-20T09:30 repeats MTWRF for 20 times
-create event "Weekend Workout" from 2025-01-18T08:00 to 2025-01-18T09:00 repeats US for 8 times
-\`\`\`
+```bash
+create event "Standup" from 2025-01-20T09:00 to 2025-01-20T09:30 repeats MTWRF for 20 times
+create event "Workout" from 2025-01-18T08:00 to 2025-01-18T09:00 repeats US for 8 times
+```
 
----
+#### Create a Recurring Event (Until Date)
 
-#### Create Recurring Event (Until Date)
-\`\`\`
+```bash
 create event "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm repeats <days> until YYYY-MM-DD
-\`\`\`
+```
 
 **Example:**
-\`\`\`
-create event "Yoga Class" from 2025-01-20T18:00 to 2025-01-20T19:00 repeats MW until 2025-06-30
-\`\`\`
+```bash
+create event "Yoga" from 2025-01-20T18:00 to 2025-01-20T19:00 repeats MW until 2025-06-30
+```
 
----
+### Editing Events
 
-### Edit Event Commands
+#### Edit a Single Event
 
-#### Edit Single Event
-\`\`\`
+```bash
 edit event <property> "<subject>" from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm with <value>
-\`\`\`
+```
 
 **Properties:** `subject`, `start`, `end`, `location`, `description`, `status`
 
 **Example:**
-\`\`\`
-edit event location "Team Meeting" from 2025-01-20T14:00 to 2025-01-20T15:00 with "Conference Room A"
-edit event subject "Old Name" from 2025-01-20T10:00 to 2025-01-20T11:00 with "New Name"
-\`\`\`
-
----
+```bash
+edit event location "Team Meeting" from 2025-01-20T14:00 to 2025-01-20T15:00 with "Room A"
+```
 
 #### Edit Future Events in Series
-\`\`\`
+
+```bash
 edit events <property> "<subject>" from YYYY-MM-DDThh:mm with <value>
-\`\`\`
+```
 
 **Example:**
-\`\`\`
-edit events location "Daily Standup" from 2025-01-25T09:00 with "Zoom Link"
-\`\`\`
+```bash
+edit events location "Standup" from 2025-01-25T09:00 with "Zoom"
+```
 
-**Effect:** Updates this event and all future occurrences in the series.
-
----
+This updates the specified event and all future occurrences.
 
 #### Edit Entire Series
-\`\`\`
+
+```bash
 edit series <property> "<subject>" from YYYY-MM-DDThh:mm with <value>
-\`\`\`
+```
 
 **Example:**
-\`\`\`
-edit series start "Yoga Class" from 2025-01-20T18:00 with 19:00
-\`\`\`
+```bash
+edit series start "Yoga" from 2025-01-20T18:00 with 19:00
+```
 
-**Effect:** Updates all occurrences in the series.
-
----
+This updates all events in the series.
 
 ### Query Commands
 
-#### View Events on Date
-\`\`\`
+#### View Events on a Specific Date
+
+```bash
 print events on YYYY-MM-DD
-\`\`\`
+```
 
 **Example:**
-\`\`\`
+```bash
 print events on 2025-01-20
-\`\`\`
+```
 
----
+#### View Events in a Date Range
 
-#### View Events in Range
-\`\`\`
+```bash
 print events from YYYY-MM-DDThh:mm to YYYY-MM-DDThh:mm
-\`\`\`
+```
 
 **Example:**
-\`\`\`
+```bash
 print events from 2025-01-20T00:00 to 2025-01-25T23:59
-\`\`\`
-
----
+```
 
 #### Check Availability
-\`\`\`
+
+```bash
 show status on YYYY-MM-DDThh:mm
-\`\`\`
+```
 
 **Returns:** `busy` or `available`
 
 **Example:**
-\`\`\`
+```bash
 show status on 2025-01-20T14:30
-\`\`\`
+```
 
----
+### Copying Events
 
-### Copy Commands
+#### Copy a Single Event
 
-#### Copy Single Event
-\`\`\`
+```bash
 copy event "<name>" on YYYY-MM-DDThh:mm --target <calendar> to YYYY-MM-DDThh:mm
-\`\`\`
+```
 
 **Example:**
-\`\`\`
-copy event "Team Meeting" on 2025-01-20T14:00 --target Personal to 2025-01-27T14:00
-\`\`\`
+```bash
+copy event "Meeting" on 2025-01-20T14:00 --target Personal to 2025-01-27T14:00
+```
 
----
+#### Copy All Events on a Date
 
-#### Copy All Events on Date
-\`\`\`
+```bash
 copy events on YYYY-MM-DD --target <calendar> to YYYY-MM-DD
-\`\`\`
+```
 
 **Example:**
-\`\`\`
+```bash
 copy events on 2025-01-20 --target Personal to 2025-01-27
-\`\`\`
+```
 
----
+#### Copy Events in a Date Range
 
-#### Copy Events in Date Range
-\`\`\`
+```bash
 copy events between YYYY-MM-DD and YYYY-MM-DD --target <calendar> to YYYY-MM-DD
-\`\`\`
+```
 
 **Example:**
-\`\`\`
+```bash
 copy events between 2025-01-20 and 2025-01-25 --target Personal to 2025-02-01
-\`\`\`
-
----
+```
 
 ### Export Commands
 
 #### Export to CSV
-\`\`\`
+
+```bash
 export cal filename.csv
-\`\`\`
+```
 
 **Example:**
-\`\`\`
+```bash
 export cal work_calendar.csv
-\`\`\`
+```
 
-**Result:** Creates Google Calendar compatible CSV file.
-
----
+Creates a Google Calendar compatible CSV file.
 
 #### Export to iCal
-\`\`\`
+
+```bash
 export cal filename.ical
-\`\`\`
+```
 
 **Example:**
-\`\`\`
+```bash
 export cal work_calendar.ical
-\`\`\`
+```
 
-**Result:** Creates RFC 5545 compliant iCalendar file compatible with Apple Calendar, Outlook, etc.
+Creates an RFC 5545 compliant iCalendar file.
 
 ---
 
-### Exit Command
-\`\`\`
-exit
-\`\`\`
+## Calendar Analytics Dashboard
 
-Exits interactive or headless mode.
+### Using Dashboard in CLI
 
+After activating a calendar, use:
 
+```bash
+show calendar dashboard from YYYY-MM-DD to YYYY-MM-DD
+```
 
+**Example:**
+```bash
+use calendar --name Work
+show calendar dashboard from 2025-01-01 to 2025-01-31
+```
+
+### Dashboard Metrics Explained
+
+**Total Events**: Count of all events in the selected period
+
+**Events by Subject**: Breakdown showing how many events of each type (e.g., "Meeting: 15", "Call: 8")
+
+**Events by Weekday**: Distribution across Sunday through Saturday showing which days are busiest
+
+**Events by Week**: Events grouped by ISO week number (e.g., "Week 3: 12 events")
+
+**Events by Month**: Events grouped by month (e.g., "January: 45 events")
+
+**Average Per Day**: Total events divided by number of days in the range
+
+**Busiest/Least Busy Days**: Specific dates with the most and fewest events
+
+**Online vs Offline**: Percentage of events with location set to "online" vs other locations or no location
+
+---
+
+## Common Workflows
+
+### Setting Up Your Work Calendar
+
+```bash
+# Launch interactive mode
+java -jar build/libs/calendar-1.0-SNAPSHOT.jar --mode interactive
+
+# Create work calendar
+create calendar --name Work --timezone America/New_York
+
+# Calendar is now active
+create event "Team Standup" from 2025-01-20T09:00 to 2025-01-20T09:30 repeats MTWRF for 30 times
+create event "Weekly Review" from 2025-01-20T16:00 to 2025-01-20T17:00 repeats F for 12 times
+
+# View a specific day
+print events on 2025-01-20
+
+# Check analytics
+show calendar dashboard from 2025-01-01 to 2025-03-31
+
+# Export for backup
+export cal work_backup.ical
+```
+
+### Managing Multiple Calendars
+
+```bash
+# Create personal calendar
+create calendar --name Personal --timezone America/Los_Angeles
+
+# Create family calendar
+create calendar --name Family --timezone America/Los_Angeles
+
+# Add events to personal calendar (it's active)
+create event "Gym" from 2025-01-20T18:00 to 2025-01-20T19:00 repeats MWF for 20 times
+
+# Switch to family calendar
+use calendar --name Family
+
+# Add family events
+create event "Family Dinner" from 2025-01-21T19:00 to 2025-01-21T20:30 repeats U for 10 times
+
+# Copy an event from personal to family
+copy event "Gym" on 2025-01-20T18:00 --target Family to 2025-01-21T10:00
+```
+
+### Analyzing Your Schedule
+
+```bash
+# Switch to the calendar you want to analyze
+use calendar --name Work
+
+# View monthly analytics
+show calendar dashboard from 2025-01-01 to 2025-01-31
+
+# Compare quarters
+show calendar dashboard from 2025-01-01 to 2025-03-31
+show calendar dashboard from 2025-04-01 to 2025-06-30
+```
+
+---
+
+## Troubleshooting
+
+### GUI window doesn't appear
+- Wait 2-3 seconds, it may take time to load
+- Check console for error messages
+- Ensure you have Java 11 or higher: `java -version`
+
+### "No active calendar" error
+- You must activate a calendar before creating events
+- Use: `use calendar --name <YourCalendarName>`
+
+### Date format errors
+- Dates must be in YYYY-MM-DD format (e.g., 2025-01-20)
+- Times must be in HH:MM format (e.g., 14:30)
+- Date-times combine them: YYYY-MM-DDThh:mm (e.g., 2025-01-20T14:30)
+
+### Event not showing in calendar
+- Verify the correct calendar is active
+- Check the date is in the currently displayed month
+- Try refreshing by navigating away and back
+
+### Export file not found
+- Files are saved in the project root directory
+- Check the console for the full file path
+- Ensure you have write permissions
+
+### Timezone issues
+- Use IANA timezone names: "America/New_York", "Europe/London", "Asia/Tokyo"
+- Find valid timezones: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 
 ---
 
 ## File Locations
 
-**JAR File:**
-\`\`\`
+**Application JAR:**
+```
 build/libs/calendar-1.0-SNAPSHOT.jar
-\`\`\`
+```
 
-**Example Scripts:**
-\`\`\`
-res/commands.txt    - Valid commands
-res/invalid.txt     - Invalid commands
-\`\`\`
+**Sample Command Scripts:**
+```
+res/commands.txt    - Valid commands examples
+res/invalid.txt     - Invalid commands examples
+```
 
+**Exported Files:**
+- Saved in project root directory
+- Named as specified during export
+- Extensions: .csv or .ical
+
+---
+
+## Additional Resources
+
+- See `README.md` for architecture and design details
+- See `Design_Updates.md` for design decisions and justifications
+- Run tests: `./gradlew test`
+- View test coverage: `./gradlew jacocoTestReport`
+
+---
+
+## Support
+
+If you encounter issues:
+1. Check this guide for common solutions
+2. Review error messages in the console
+3. Verify your Java version is 11 or higher
+4. Ensure the JAR was built successfully
+
+---

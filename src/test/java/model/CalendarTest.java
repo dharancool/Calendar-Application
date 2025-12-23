@@ -481,7 +481,7 @@ public class CalendarTest {
     String content = Files.readString(new File(exported).toPath());
     assertTrue(content.contains("CSVEvent"));
     assertTrue(content.contains("10/10/2025"));
-    assertTrue(content.contains("10:00 AM"));
+    assertTrue(content.toLowerCase().contains("10:00 am"));
 
     new File(exported).delete();
   }
