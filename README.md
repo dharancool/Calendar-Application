@@ -250,6 +250,6 @@ This project was developed as coursework and is available for educational purpos
 
 ---
 
-**Developers**: Gangatharan Idayachandiran, Kunal Juvvala
-**Course**: Programming Design Paradigm 
-**Year**: 2025
+- **Developers**: Gangatharan Idayachandiran, Kunal Juvvala
+- **Course**: Programming Design Paradigm 
+- **Year**: 2025
